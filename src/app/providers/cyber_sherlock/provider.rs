@@ -41,7 +41,7 @@ impl CyberSherlockAuthProvider {
         }
     }
 
-    pub fn get_authorization_url(
+    pub async fn get_authorization_url(
         &mut self,
         register_query_data: &RegisterQueryData,
         session: Session,
@@ -68,7 +68,7 @@ impl CyberSherlockAuthProvider {
         };
         self.set_auth_data_to_cache(code, &register_cache_data)?;
 
-        self.send_auth_code(code.clone().as_ref(), register_query_data)?;
+        self.send_auth_code(code.clone().as_ref(), register_query_data).await?;
         Ok((auth_url.to_string(), code.to_string()))
     }
 
@@ -82,14 +82,14 @@ impl CyberSherlockAuthProvider {
         Ok(())
     }
 
-    pub fn send_auth_code(
+    pub async fn send_auth_code(
         &mut self,
         code: &str,
         register_query_data: &RegisterQueryData,
     ) -> Result<(), ProviderError> {
         if let Some(email) = register_query_data.email.to_owned() {
             //TODO: implement auth email to send not only code
-            self.notification_provider.send_email(code, email)?;
+            self.notification_provider.send_email(code, email).await?;
         } else {
             let mobile = register_query_data.phone.to_owned().ok_or(
                 ProviderError::CyberSherlockAuthProviderError(

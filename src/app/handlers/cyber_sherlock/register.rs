@@ -35,7 +35,7 @@ pub async fn register(
     let mut cyber_sherlock_auth_provider = app_data.cyber_sherlock_auth_provider.lock()?;
 
     let (auth_url, code) =
-        cyber_sherlock_auth_provider.get_authorization_url(&query_data, session)?;
+        cyber_sherlock_auth_provider.get_authorization_url(&query_data, session).await?;
 
     // Ok(HttpResponse::Ok().json(auth_url_as_json(&auth_url)))
     // Temporaraly return code on registration request
