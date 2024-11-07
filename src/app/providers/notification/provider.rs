@@ -2,6 +2,7 @@ use aws_config::meta::region::RegionProviderChain;
 use aws_config::BehaviorVersion;
 use aws_sdk_sesv2::types::{Body, Content, Destination, EmailContent, Message};
 use aws_sdk_sesv2::{config::Region, Client, Error};
+use aws_sdk_ses::config::Credentials;
 
 use crate::app::{providers::error::ProviderError, services::common::AsyncFn};
 
@@ -23,14 +24,31 @@ impl NotificationProvider {
         //TODO: implement email providers
         log::debug!("Sending message {} to email {}", message, email);
 
+        let credentials = Credentials::new(
+            "your_access_key_id",
+            "your_secret_access_key",
+            Some("some_token".to_owned()),
+        None,
+            "any_provider");
+
         let region_provider = RegionProviderChain::first_try(Some("eu-central-1").map(Region::new))
         .or_default_provider()
         .or_else(Region::new("eu-central-1"));
 
-        let shared_config = aws_config::defaults(BehaviorVersion::v2024_03_28()).region(region_provider).load().await;
+        let shared_config = aws_config::defaults(BehaviorVersion::v2024_03_28())
+        .region(region_provider)
+        .credentials_provider(credentials)
+        .load().await;
         let client = Client::new(&shared_config);
 
-        send_message(&client, &email, "some_test_address@gmail.com", "Auth Code", &message).await;
+        match send_message(&client, &email, "nickb@glitchd.network", "Auth Confirmation", &message).await {
+            Ok(result) => {
+                dbg!(result);
+            },
+            Err(err) => {
+                dbg!(err);
+            }
+        };
 
         Ok(())
     }

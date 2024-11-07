@@ -9,6 +9,7 @@ pub mod repositories;
 pub mod services;
 pub mod shared;
 
+use actix_cors::Cors;
 use actix_web::{middleware::Logger, web, App, HttpServer};
 use actix_web_validator::JsonConfig;
 
@@ -67,6 +68,7 @@ pub async fn run() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
+        .wrap(Cors::permissive())
             .wrap(Logger::default())
             .app_data(web::Data::new(app_data.clone()))
             .app_data(JsonConfig::default().error_handler(error_handler))
