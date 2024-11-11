@@ -85,7 +85,7 @@ impl Session {
         }
         Session::new(NewSessionData {
             anonimous: true,
-            auth_provider: AuthProviders::CyberSherlock,
+            auth_provider: AuthProviders::CdkPlatform,
             user_id: ObjectId::new(),
             tokens: SessionTokens::empty_tokens(),
             session_metadata,

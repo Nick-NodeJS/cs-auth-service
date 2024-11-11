@@ -14,7 +14,7 @@ use crate::app::services::storage::service::CollectionType;
 
 use super::{
     common::{datetime_as_mongo_bson, AuthProviders},
-    user_profile::{CyberSherlockProfile, FacebookProfile, GoogleProfile, UserProfile},
+    user_profile::{CdkPlatformProfile, FacebookProfile, GoogleProfile, UserProfile},
 };
 pub type UserId = ObjectId;
 
@@ -24,7 +24,7 @@ pub struct User {
     pub id: UserId,
     pub active_profile: AuthProviders,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cyber_sherlock: Option<CyberSherlockProfile>,
+    pub cdk_platform: Option<CdkPlatformProfile>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub google: Option<GoogleProfile>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -40,18 +40,18 @@ impl User {
         let now = Utc::now();
         let mut user = User {
             id: User::generate_user_id(),
-            active_profile: AuthProviders::CyberSherlock,
-            cyber_sherlock: None,
+            active_profile: AuthProviders::CdkPlatform,
+            cdk_platform: None,
             google: None,
             facebook: None,
             created_at: now,
             updated_at: now,
         };
         match profile {
-            UserProfile::CyberSherlock(cyber_sherlock_profile) => {
-                // CyberSherlock profile has system user id
-                user.id = cyber_sherlock_profile.user_id.clone();
-                user.cyber_sherlock = Some(cyber_sherlock_profile);
+            UserProfile::CdkPlatform(cdk_platform_profile) => {
+                // CdkPlatform profile has system user id
+                user.id = cdk_platform_profile.user_id.clone();
+                user.cdk_platform = Some(cdk_platform_profile);
             }
             UserProfile::Google(google_profile) => {
                 user.google = Some(google_profile);
@@ -69,7 +69,7 @@ impl User {
         json!({
             "id": self.id,
             "active_profile": self.active_profile,
-            "cyber_sherlock": self.cyber_sherlock,
+            "cdk_platform": self.cdk_platform,
             "google": self.google,
             "facebook": self.facebook,
             "created_at": self.created_at.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
@@ -79,13 +79,13 @@ impl User {
     pub fn to_json(&self) -> Result<Value, Box<dyn Error>> {
         let mut user_json = self.to_json_with_hash();
         user_json["id"] = serde_json::Value::String(self.id.to_string());
-        user_json["cyber_sherlock"] = match self.cyber_sherlock.clone() {
+        user_json["cdk_platform"] = match self.cdk_platform.clone() {
             None => Value::Null,
-            Some(cyber_sherlock_profile) => {
-                let mut cyber_sherlock_profile_json = cyber_sherlock_profile.to_json();
-                cyber_sherlock_profile_json["user_id"] =
-                    serde_json::Value::String(cyber_sherlock_profile.clone().user_id.to_string());
-                cyber_sherlock_profile_json
+            Some(cdk_platform_profile) => {
+                let mut cdk_platform_profile_json = cdk_platform_profile.to_json();
+                cdk_platform_profile_json["user_id"] =
+                    serde_json::Value::String(cdk_platform_profile.clone().user_id.to_string());
+                cdk_platform_profile_json
             }
         };
         Ok(user_json)

@@ -9,14 +9,14 @@ use thiserror::Error;
 use crate::app::services::cache::error::CacheServiceError;
 
 use super::{
-    cyber_sherlock::error::CyberSherlockAuthProviderError, facebook::error::FacebookProviderError,
+    cdk_platform::error::CdkPlatformAuthProviderError, facebook::error::FacebookProviderError,
     google::error::GoogleProviderError,
 };
 
 #[derive(Debug, Error)]
 pub enum ProviderError {
     #[error("{0}")]
-    CyberSherlockAuthProviderError(#[from] CyberSherlockAuthProviderError),
+    CdkPlatformAuthProviderError(#[from] CdkPlatformAuthProviderError),
 
     #[error("{0}")]
     FacebookProviderError(#[from] FacebookProviderError),

@@ -6,7 +6,7 @@ use crate::app::{
         common::AuthProviders,
         session::{NewSessionData, Session},
     },
-    providers::cyber_sherlock::common::{verify_password, LoginQueryData},
+    providers::cdk_platform::common::{verify_password, LoginQueryData},
     services::common::{error_as_json, result_as_json},
 };
 use actix_web::{web, HttpResponse};
@@ -21,24 +21,24 @@ pub async fn login(
 ) -> Result<HttpResponse, AppError> {
     login_query_data.validate()?;
     // Find user by login data
-    //TODO: with CyberSherlock profile only
+    //TODO: with CdkPlatform profile only
     let mut user_service = app_data.user_service.lock()?;
     if let Some(user) = user_service
         .find_user_by_credentials(&login_query_data.to_credentials())
         .await?
     {
         // validate login data password by profile hash
-        if let Some(cyber_sherlock_profile) = user.cyber_sherlock {
-            return match verify_password(&login_query_data.password, &cyber_sherlock_profile.hash) {
+        if let Some(cdk_platform_profile) = user.cdk_platform {
+            return match verify_password(&login_query_data.password, &cdk_platform_profile.hash) {
                 Ok(_) => {
-                    let cyber_sherlock_auth_provider =
-                        app_data.cyber_sherlock_auth_provider.lock()?;
+                    let cdk_platform_auth_provider =
+                        app_data.cdk_platform_auth_provider.lock()?;
                     let tokens =
-                        cyber_sherlock_auth_provider.get_tokens(&cyber_sherlock_profile)?;
+                        cdk_platform_auth_provider.get_tokens(&cdk_platform_profile)?;
                     let new_session = user_service
                         .set_new_session(NewSessionData {
                             anonimous: false,
-                            auth_provider: AuthProviders::CyberSherlock,
+                            auth_provider: AuthProviders::CdkPlatform,
                             user_id: user.id,
                             tokens,
                             session_metadata: session.metadata,
@@ -50,7 +50,7 @@ pub async fn login(
                     Ok(response)
                 }
                 Err(err) => {
-                    log::debug!("CyberSherlock login Error: {}", err);
+                    log::debug!("CdkPlatform login Error: {}", err);
                     Ok(HttpResponse::Unauthorized().json(error_as_json(WRONG_CREDENTIALS)))
                 }
             };

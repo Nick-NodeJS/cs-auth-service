@@ -8,7 +8,7 @@ use crate::config::{
 use super::{
     app_error::AppError,
     providers::{
-        cyber_sherlock::provider::CyberSherlockAuthProvider, facebook::provider::FacebookProvider,
+        cdk_platform::provider::CdkPlatformAuthProvider, facebook::provider::FacebookProvider,
         google::provider::GoogleProvider, notification::provider::NotificationProvider,
     },
     services::{
@@ -23,7 +23,7 @@ use super::{
 pub struct AppData {
     pub facebook_provider: Arc<Mutex<FacebookProvider>>,
     pub google_provider: Arc<Mutex<GoogleProvider>>,
-    pub cyber_sherlock_auth_provider: Arc<Mutex<CyberSherlockAuthProvider>>,
+    pub cdk_platform_auth_provider: Arc<Mutex<CdkPlatformAuthProvider>>,
     pub user_service: Arc<Mutex<UserService>>,
 }
 
@@ -67,15 +67,15 @@ impl AppData {
         google_provider.init().await?;
 
         let app_config = AppConfig::new();
-        // CyberSherlockAuth Cache service
-        let cyber_sherlock_auth_cache_service =
-            RedisCacheService::new(CacheServiceType::CyberSherlock)?;
+        // CdkPlatformAuth Cache service
+        let cdk_platform_auth_cache_service =
+            RedisCacheService::new(CacheServiceType::CdkPlatform)?;
 
         let notification_provider = NotificationProvider::new(Box::new(async_http_request));
 
-        let cyber_sherlock_auth_provider = CyberSherlockAuthProvider::new(
+        let cdk_platform_auth_provider = CdkPlatformAuthProvider::new(
             app_config,
-            cyber_sherlock_auth_cache_service,
+            cdk_platform_auth_cache_service,
             notification_provider,
         );
 
@@ -90,7 +90,7 @@ impl AppData {
         .await?;
 
         let app_data = AppData {
-            cyber_sherlock_auth_provider: Arc::new(Mutex::new(cyber_sherlock_auth_provider)),
+            cdk_platform_auth_provider: Arc::new(Mutex::new(cdk_platform_auth_provider)),
             facebook_provider: Arc::new(Mutex::new(facebook_provider)),
             google_provider: Arc::new(Mutex::new(google_provider)),
             user_service: Arc::new(Mutex::new(user_service)),

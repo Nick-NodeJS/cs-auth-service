@@ -10,7 +10,7 @@ use crate::{
             user::User,
             user_profile::UserProfile,
         },
-        providers::cyber_sherlock::common::Credentials,
+        providers::cdk_platform::common::Credentials,
         repositories::user::repository::UserRepository,
         services::{
             cache::service::RedisCacheService, session::service::SessionService,

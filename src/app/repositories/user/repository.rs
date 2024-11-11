@@ -195,12 +195,12 @@ impl UserRepository {
 
 fn get_update_user_profile_query(user_profile: UserProfile) -> Document {
     let mut data_to_update = match user_profile {
-        UserProfile::CyberSherlock(cyber_sherlock_profile) => {
+        UserProfile::CdkPlatform(cdk_platform_profile) => {
             doc! {
-                "cyber_sherlock.name": cyber_sherlock_profile.name,
-                "cyber_sherlock.email": cyber_sherlock_profile.email,
-                "cyber_sherlock.email_verified": cyber_sherlock_profile.email_verified,
-                "cyber_sherlock.picture": cyber_sherlock_profile.picture,
+                "cdk_platform.name": cdk_platform_profile.name,
+                "cdk_platform.email": cdk_platform_profile.email,
+                "cdk_platform.email_verified": cdk_platform_profile.email_verified,
+                "cdk_platform.picture": cdk_platform_profile.picture,
             }
         }
         UserProfile::Google(google_profile) => {
@@ -226,8 +226,8 @@ fn get_update_user_profile_query(user_profile: UserProfile) -> Document {
 fn get_find_user_by_profile_query(user_profile: UserProfile) -> Document {
     let mut query = doc! {};
     match user_profile {
-        UserProfile::CyberSherlock(cyber_sherlock_profile) => {
-            query.insert("cyber_sherlock.user_id", cyber_sherlock_profile.user_id);
+        UserProfile::CdkPlatform(cdk_platform_profile) => {
+            query.insert("cdk_platform.user_id", cdk_platform_profile.user_id);
         }
         UserProfile::Google(google_profile) => {
             query.insert("google.user_id", google_profile.user_id);
@@ -250,7 +250,7 @@ fn get_find_user_by_email_query(email: &str) -> Document {
     doc! {
         "$or": [
             doc! {
-                "cyber_sherlock.email": email
+                "cdk_platform.email": email
             },
             doc! {
                 "google.email": email
@@ -264,6 +264,6 @@ fn get_find_user_by_email_query(email: &str) -> Document {
 
 fn get_find_user_by_phone_query(phone: &str) -> Document {
     doc! {
-        "cyber_sherlock.phone": phone
+        "cdk_platform.phone": phone
     }
 }

@@ -1,5 +1,5 @@
 pub mod common;
-pub mod cyber_sherlock;
+pub mod cdk_platform;
 pub mod facebook;
 pub mod google;
 pub mod health_check;

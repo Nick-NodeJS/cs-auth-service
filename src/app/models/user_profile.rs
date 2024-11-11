@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{common::AuthProviders, user::UserId};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct CyberSherlockProfile {
+pub struct CdkPlatformProfile {
     pub user_id: UserId,
     pub name: String,
     pub email: Option<String>,
@@ -15,7 +15,7 @@ pub struct CyberSherlockProfile {
     pub picture: Option<String>,
     pub hash: String,
 }
-impl CyberSherlockProfile {
+impl CdkPlatformProfile {
     pub fn to_json(&self) -> Value {
         json!({
             "user_id": self.user_id,
@@ -48,7 +48,7 @@ pub struct FacebookProfile {
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub enum UserProfile {
-    CyberSherlock(CyberSherlockProfile),
+    CdkPlatform(CdkPlatformProfile),
     Google(GoogleProfile),
     Facebook(FacebookProfile),
 }
@@ -58,7 +58,7 @@ impl UserProfile {
         match profile {
             UserProfile::Google(_) => AuthProviders::Google,
             UserProfile::Facebook(_) => AuthProviders::Facebook,
-            _ => AuthProviders::CyberSherlock,
+            _ => AuthProviders::CdkPlatform,
         }
     }
 }

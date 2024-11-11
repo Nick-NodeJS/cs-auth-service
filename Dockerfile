@@ -21,10 +21,10 @@ WORKDIR /app
 COPY .env /app/.env
 
 # Copy the compiled binary from the build stage
-COPY --from=build /app/target/release/cs_auth_service .
+COPY --from=build /app/target/release/cdk_platform_auth_service .
 
 # Ensure the binary is executable
-RUN chmod +x ./cs_auth_service
+RUN chmod +x ./cdk_platform_auth_service
 
 # Define the command to run your binary
-CMD ["./cs_auth_service"]
+CMD ["./cdk_platform_auth_service"]

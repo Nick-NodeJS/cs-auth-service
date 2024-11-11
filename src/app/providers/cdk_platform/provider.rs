@@ -6,7 +6,7 @@ use crate::{
     app::{
         models::{
             session::Session, session_tokens::SessionTokens, token::Token,
-            user_profile::CyberSherlockProfile,
+            user_profile::CdkPlatformProfile,
         },
         providers::{error::ProviderError, notification::provider::NotificationProvider},
         services::cache::service::RedisCacheService,
@@ -19,22 +19,22 @@ use super::{
     common::{
         hash_password, AccessTokenClaims, RefreshTokenClaims, RegisterCacheData, RegisterQueryData,
     },
-    error::CyberSherlockAuthProviderError,
+    error::CdkPlatformAuthProviderError,
 };
 
-pub struct CyberSherlockAuthProvider {
+pub struct CdkPlatformAuthProvider {
     cache_service: RedisCacheService,
     config: AppConfig,
     notification_provider: NotificationProvider,
 }
 
-impl CyberSherlockAuthProvider {
+impl CdkPlatformAuthProvider {
     pub fn new(
         config: AppConfig,
         cache_service: RedisCacheService,
         notification_provider: NotificationProvider,
     ) -> Self {
-        CyberSherlockAuthProvider {
+        CdkPlatformAuthProvider {
             cache_service,
             config,
             notification_provider,
@@ -59,8 +59,8 @@ impl CyberSherlockAuthProvider {
             session,
             //TODO: investigate how to optimize pwd hashing to decrease operation time
             hash: hash_password(register_query_data.password.as_str()).map_err(|_| {
-                ProviderError::CyberSherlockAuthProviderError(
-                    CyberSherlockAuthProviderError::Argon2PassHashError,
+                ProviderError::CdkPlatformAuthProviderError(
+                    CdkPlatformAuthProviderError::Argon2PassHashError,
                 )
             })?,
             email: register_query_data.email.clone(),
@@ -92,8 +92,8 @@ impl CyberSherlockAuthProvider {
             self.notification_provider.send_email(code, email).await?;
         } else {
             let mobile = register_query_data.phone.to_owned().ok_or(
-                ProviderError::CyberSherlockAuthProviderError(
-                    CyberSherlockAuthProviderError::BadLoginQueryData,
+                ProviderError::CdkPlatformAuthProviderError(
+                    CdkPlatformAuthProviderError::BadLoginQueryData,
                 ),
             )?;
             //TODO: implement auth message to send not only code
@@ -118,7 +118,7 @@ impl CyberSherlockAuthProvider {
 
     pub fn get_tokens(
         &self,
-        user_profile: &CyberSherlockProfile,
+        user_profile: &CdkPlatformProfile,
     ) -> Result<SessionTokens, ProviderError> {
         let config = self.config.clone();
         let profile = user_profile.clone();
@@ -169,8 +169,8 @@ impl CyberSherlockAuthProvider {
     pub fn create_user_profile(
         &self,
         user_data: &RegisterCacheData,
-    ) -> Result<CyberSherlockProfile, ProviderError> {
-        let user_profile = CyberSherlockProfile {
+    ) -> Result<CdkPlatformProfile, ProviderError> {
+        let user_profile = CdkPlatformProfile {
             user_id: user_data.session.user_id,
             name: String::from(""),
             email: user_data.email.clone(),

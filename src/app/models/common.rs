@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize, Copy, Clone)]
 pub enum AuthProviders {
-    CyberSherlock,
+    CdkPlatform,
     Google,
     Facebook,
 }
@@ -25,7 +25,7 @@ impl FromStr for AuthProviders {
         match s.to_lowercase().as_str() {
             "google" => Ok(AuthProviders::Google),
             "facebook" => Ok(AuthProviders::Facebook),
-            "cybersherlock" => Ok(AuthProviders::CyberSherlock),
+            "cdkplatform" => Ok(AuthProviders::CdkPlatform),
             _ => Err("Invalid AuthProvider"),
         }
     }

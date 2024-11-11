@@ -1,4 +1,4 @@
-use cs_shared_lib::validation::validate_ip_port;
+use shared_lib::validation::validate_ip_port;
 use dotenv::dotenv;
 use serde::Deserialize;
 

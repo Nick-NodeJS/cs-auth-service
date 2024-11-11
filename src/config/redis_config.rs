@@ -1,4 +1,4 @@
-use cs_shared_lib::validation::{validate_integer_in_range, validate_ip_port};
+use shared_lib::validation::{validate_integer_in_range, validate_ip_port};
 use dotenv::dotenv;
 use serde::Deserialize;
 
@@ -10,7 +10,7 @@ pub struct RedisConfig {
     pub google_database: i16,
     pub session_database: i16,
     pub user_database: i16,
-    pub cyber_sherlock_auth_database: i16,
+    pub cdk_platform_auth_database: i16,
 }
 
 impl RedisConfig {
@@ -75,14 +75,14 @@ impl RedisConfig {
             panic!("Redis User database out of the range");
         }
 
-        // Validate and parse the redis cyber_sherlock_auth_database database
-        let cyber_sherlock_auth_database = dotenv::var("REDIS_CYBER_SHERLOCK_AUTH_DATABASE")
-            .expect("REDIS_CYBER_SHERLOCK_AUTH_DATABASE environment variable is not set")
+        // Validate and parse the redis cdk_platform_auth_database database
+        let cdk_platform_auth_database = dotenv::var("REDIS_CDK_PLATFORM_AUTH_DATABASE")
+            .expect("REDIS_CDK_PLATFORM_AUTH_DATABASE environment variable is not set")
             .parse()
-            .expect("Invalid Redis CyberSherlockAuth database");
+            .expect("Invalid Redis CdkPlatformAuth database");
 
-        if !validate_integer_in_range(cyber_sherlock_auth_database, 0, 15) {
-            panic!("Redis CyberSherlockAuth database out of the range");
+        if !validate_integer_in_range(cdk_platform_auth_database, 0, 15) {
+            panic!("Redis CdkPlatformAuth database out of the range");
         }
 
         Self {
@@ -92,7 +92,7 @@ impl RedisConfig {
             google_database,
             session_database,
             user_database,
-            cyber_sherlock_auth_database,
+            cdk_platform_auth_database,
         }
     }
 

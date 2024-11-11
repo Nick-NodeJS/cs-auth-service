@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum CyberSherlockAuthProviderError {
+pub enum CdkPlatformAuthProviderError {
     #[error("Argon2 Password Hash error")]
     Argon2PassHashError,
 
@@ -9,9 +9,9 @@ pub enum CyberSherlockAuthProviderError {
     BadLoginQueryData,
 }
 
-impl From<argon2::password_hash::Error> for CyberSherlockAuthProviderError {
+impl From<argon2::password_hash::Error> for CdkPlatformAuthProviderError {
     fn from(err: argon2::password_hash::Error) -> Self {
         log::debug!("SendRequestError: {:?}", err);
-        return CyberSherlockAuthProviderError::Argon2PassHashError;
+        return CdkPlatformAuthProviderError::Argon2PassHashError;
     }
 }

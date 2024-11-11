@@ -1,6 +1,6 @@
 #[derive(Debug)]
 pub enum CacheServiceType {
-    CyberSherlock,
+    CdkPlatform,
     Facebook,
     Google,
     Session,

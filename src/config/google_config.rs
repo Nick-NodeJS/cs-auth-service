@@ -1,4 +1,4 @@
-use cs_shared_lib::validation::validate_integer_in_range;
+use shared_lib::validation::validate_integer_in_range;
 use dotenv::dotenv;
 use serde::Deserialize;
 
