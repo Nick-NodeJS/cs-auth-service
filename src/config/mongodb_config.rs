@@ -1,4 +1,4 @@
-use cs_shared_lib::validation::{is_valid_ipv4, validate_ip_port};
+use cs_shared_lib::validation::validate_ip_port;
 use dotenv::dotenv;
 use serde::Deserialize;
 
@@ -31,10 +31,11 @@ impl MongoDBConfig {
             panic!("MONGODB port out of the range");
         }
 
+        // TODO: check if we need this validation
         // Validate mongodb address using the ip-address crate
-        if !is_valid_ipv4(&host) {
-            panic!("Invalid MONGODB_HOST");
-        }
+        // if !is_valid_ipv4(&host) && host.eq("mongodb") {
+        //     panic!("Invalid MONGODB_HOST");
+        // }
 
         let connection_uri_prefix = dotenv::var("MONGODB_CONNECTION_URI_PREFIX")
             .expect("MONGODB_CONNECTION_URI_PREFIX environment variable is not set");

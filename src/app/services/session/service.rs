@@ -117,7 +117,9 @@ impl SessionService {
         }
 
         let mut jar = CookieJar::new();
-        jar.private_mut(&config.key).add(cookie);
+        jar
+        .signed_mut(&config.key)
+        .add(cookie);
 
         // set cookie
         let cookie = jar.delta().next().unwrap();

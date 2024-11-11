@@ -36,7 +36,7 @@ impl SessionConfig {
                 path: "/".into(),
                 domain: None,
                 max_age: None,
-                content_security: CookieContentSecurity::Private,
+                content_security: CookieContentSecurity::Signed,
                 key: Key::from(cookie_key.as_bytes()),
             },
             session_ttl_sec,

@@ -62,7 +62,8 @@ pub struct TokenClaims {
     pub picture: String,
     pub given_name: String,
     pub family_name: String,
-    pub locale: String,
+    // Last response doesn't have this field
+    // pub locale: String,
     pub iat: u32,
     pub exp: u32,
 }
@@ -76,7 +77,8 @@ pub struct UserInfo {
     pub picture: String,
     pub given_name: String,
     pub family_name: String,
-    pub locale: String,
+    // Last response doesn't have this field
+    // pub locale: String,
 }
 
 pub fn get_session_tokens(tokens: GoogleTokenResponse) -> SessionTokens {

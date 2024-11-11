@@ -1,4 +1,4 @@
-use cs_shared_lib::validation::{is_valid_ipv4, validate_integer_in_range, validate_ip_port};
+use cs_shared_lib::validation::{validate_integer_in_range, validate_ip_port};
 use dotenv::dotenv;
 use serde::Deserialize;
 
@@ -29,10 +29,11 @@ impl RedisConfig {
             panic!("REDIS_PORT out of the range");
         }
 
+        // TODO: check if we need this validation
         // Validate redis address using the ip-address crate
-        if !is_valid_ipv4(&host) {
-            panic!("Invalid redis address");
-        }
+        // if !is_valid_ipv4(&host) {
+        //     panic!("Invalid redis address");
+        // }
 
         // Validate and parse the redis Facebook database
         let facebook_database = dotenv::var("REDIS_FACEBOOK_DATABASE")
