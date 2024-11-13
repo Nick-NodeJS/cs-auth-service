@@ -1,0 +1,137 @@
+{
+	"info": {
+		"_postman_id": "7b9e8197-e1d6-48fe-a698-bc5d76a2ce12",
+		"name": "CDK-AUTH",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "7079211"
+	},
+	"item": [
+		{
+			"name": "Register Copy",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    //\"phone\": \"+380669993370\",\n    \"email\": \"tmkmann4@gmail.com\",\n    \"password\": \"12345678\",\n    \"verify_password\": \"12345678\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cyber-sherlock/register",
+					"protocol": "https",
+					"host": [
+						"cdk-staging",
+						"glitchd",
+						"network"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"cyber-sherlock",
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Auth-callback Copy",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cyber-sherlock/callback?state=ifxgfS-R3_03U_aFYdkaNcdGDKzdDT_KLZbL2e3cZYs&code=Gbx5_5VF2RQ3tQbWDv6_d9Ie2KEysxm3lSpbwJoT6Vg",
+					"protocol": "https",
+					"host": [
+						"cdk-staging",
+						"glitchd",
+						"network"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"cyber-sherlock",
+						"callback"
+					],
+					"query": [
+						{
+							"key": "state",
+							"value": "ifxgfS-R3_03U_aFYdkaNcdGDKzdDT_KLZbL2e3cZYs"
+						},
+						{
+							"key": "code",
+							"value": "Gbx5_5VF2RQ3tQbWDv6_d9Ie2KEysxm3lSpbwJoT6Vg"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Me Copy",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/user/me",
+					"protocol": "https",
+					"host": [
+						"cdk-staging",
+						"glitchd",
+						"network"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"user",
+						"me"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login Copy",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"email\":\"tmkmann@gmail.com\",\"password\":\"12345678\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cyber-sherlock/login",
+					"protocol": "https",
+					"host": [
+						"cdk-staging",
+						"glitchd",
+						"network"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"cyber-sherlock",
+						"login"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
