@@ -1,6 +1,6 @@
-use shared_lib::validation::{is_valid_ipv4, validate_ip_port};
 use dotenv::dotenv;
 use serde::Deserialize;
+use shared_lib::validation::{is_valid_ipv4, validate_ip_port};
 
 #[derive(Deserialize, Clone)]
 pub struct AppConfig {
@@ -12,6 +12,10 @@ pub struct AppConfig {
     pub jwt_access_token_ttl_sec: i64,
     pub jwt_refresh_token_ttl_sec: i64,
     pub jwt_secret: String,
+    pub aws_from_address: String,
+    pub aws_access_key_id: String,
+    pub aws_secret_access_key: String,
+    pub aws_region: String,
 }
 
 impl AppConfig {
@@ -59,6 +63,14 @@ impl AppConfig {
             .parse()
             .expect("Invalid CACHE_STATE_TTL_SEC");
 
+        let aws_from_address =
+            dotenv::var("AWS_FROM_ADDRESS").expect("AWS_FROM_ADDRESS environment variable is not set");
+        let aws_access_key_id =
+            dotenv::var("AWS_ACCESS_KEY_ID").expect("AWS_ACCESS_KEY_ID environment variable is not set");
+        let aws_secret_access_key =
+            dotenv::var("AWS_SECRET_ACCESS_KEY").expect("AWS_SECRET_ACCESS_KEY environment variable is not set");
+        let aws_region =
+            dotenv::var("AWS_REGION").expect("AWS_REGION environment variable is not set");
         Self {
             app_id,
             auth_callback_url,
@@ -68,6 +80,10 @@ impl AppConfig {
             jwt_secret,
             server_address,
             server_port,
+            aws_from_address,
+            aws_access_key_id,
+            aws_secret_access_key,
+            aws_region,
             // Add other configuration settings here
         }
     }

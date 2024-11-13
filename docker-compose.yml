@@ -18,7 +18,7 @@ services:
     volumes:
       - ./data:/data/db
 
-  cs-auth-service:
+  cdk-platform-auth-service:
     build: .
     env_file:
       - .env

@@ -71,7 +71,13 @@ impl AppData {
         let cdk_platform_auth_cache_service =
             RedisCacheService::new(CacheServiceType::CdkPlatform)?;
 
-        let notification_provider = NotificationProvider::new(Box::new(async_http_request));
+        let notification_provider = NotificationProvider::new(
+            Box::new(async_http_request),
+            &app_config.aws_from_address,
+            &app_config.aws_access_key_id,
+            &app_config.aws_secret_access_key,
+            &app_config.aws_region,
+        );
 
         let cdk_platform_auth_provider = CdkPlatformAuthProvider::new(
             app_config,
