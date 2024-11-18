@@ -28,7 +28,7 @@ impl SessionConfig {
             .expect("Missing the SESSION_COOKIE_KEY environment variable.");
 
         // This param should be "None" during testing front-end locally in browser
-        let same_site = match dotenv::var("SESSION_COOKIE_KEY") {
+        let same_site = match dotenv::var("SESSION_SAME_SITE") {
             Ok(value) => {
                 match value.as_str() {
                     "None" => SameSite::None,
