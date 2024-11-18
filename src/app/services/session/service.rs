@@ -147,7 +147,7 @@ impl SessionService {
         let session_cookie = match cookies.iter().find(|&cookie| cookie.name() == config.name) {
             Some(c) => c,
             None => {
-                log::debug!("No session cookie on request, ignoring...");
+                log::debug!("No session cookie key on request, ignoring...");
 
                 return None;
             }
