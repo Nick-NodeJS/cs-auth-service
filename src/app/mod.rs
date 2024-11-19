@@ -16,8 +16,8 @@ use actix_web_validator::JsonConfig;
 use crate::app::app_data::AppData;
 use crate::app::app_error::error_handler;
 use crate::app::common::api_path::{
-    API, AUTH, CALLBACK, CDK_PLATFORM, FACEBOOK, GOOGLE, LOGIN, LOGOUT, ME, REGISTER, STATUS,
-    USER, V1,
+    API, AUTH, CALLBACK, CDK_PLATFORM, CHANGE_PASSWORD, FACEBOOK, GOOGLE, LOGIN, LOGOUT, ME,
+    REGISTER, STATUS, USER, V1,
 };
 use crate::app::handlers::logout::logout;
 use crate::app::handlers::me::me;
@@ -30,7 +30,7 @@ use env_logger::Env;
 use log::info;
 
 use crate::app::handlers::cdk_platform::{
-    auth_callback::auth_callback as cdk_platform_auth_callback,
+    auth_callback::auth_callback as cdk_platform_auth_callback, change_password::change_password,
     login::login as login_with_cdk_platform, register::register as cdk_platform_register,
 };
 use crate::app::handlers::facebook::{
@@ -68,7 +68,7 @@ pub async fn run() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
-        .wrap(Cors::permissive())
+            .wrap(Cors::permissive())
             .wrap(Logger::default())
             .app_data(web::Data::new(app_data.clone()))
             .app_data(JsonConfig::default().error_handler(error_handler))
@@ -84,11 +84,9 @@ pub async fn run() -> std::io::Result<()> {
                                 .service(
                                     web::scope(CDK_PLATFORM)
                                         .route(LOGIN, web::post().to(login_with_cdk_platform))
-                                        .route(
-                                            CALLBACK,
-                                            web::get().to(cdk_platform_auth_callback),
-                                        )
-                                        .route(REGISTER, web::post().to(cdk_platform_register)),
+                                        .route(CALLBACK, web::get().to(cdk_platform_auth_callback))
+                                        .route(REGISTER, web::post().to(cdk_platform_register))
+                                        .route(CHANGE_PASSWORD, web::post().to(change_password)),
                                 )
                                 .service(
                                     web::scope(FACEBOOK)

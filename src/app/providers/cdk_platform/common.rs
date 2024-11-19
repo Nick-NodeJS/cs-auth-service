@@ -44,6 +44,25 @@ pub struct Credentials {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, Validate)]
+pub struct ChangePasswordQueryData {
+    #[validate(email)]
+    pub email: Option<String>,
+    #[validate(phone)]
+    pub phone: Option<String>,
+}
+impl ChangePasswordQueryData {
+    pub fn validate(&self) -> Result<(), ValidationError> {
+        check_email_and_phone(&self.email, &self.phone)
+    }
+    pub fn to_credentials(&self) -> Credentials {
+        Credentials {
+            email: self.email.clone(),
+            phone: self.phone.clone(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Validate)]
 pub struct RegisterQueryData {
     #[validate(email)]
     pub email: Option<String>,

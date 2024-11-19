@@ -17,7 +17,7 @@ use crate::{
 
 use super::{
     common::{
-        hash_password, AccessTokenClaims, RefreshTokenClaims, RegisterCacheData, RegisterQueryData,
+        hash_password, AccessTokenClaims, ChangePasswordQueryData, RefreshTokenClaims, RegisterCacheData, RegisterQueryData
     },
     error::CdkPlatformAuthProviderError,
 };
@@ -39,6 +39,15 @@ impl CdkPlatformAuthProvider {
             config,
             notification_provider,
         }
+    }
+
+    pub async fn get_change_password_callback_url(
+        &mut self,
+        change_password_query_data: &ChangePasswordQueryData,
+        session: Session,
+    ) -> Result<(String, String), ProviderError> {
+        // TODO: implement change_password logic
+        Ok(("fake_url".to_owned(), "fake_auth_code".to_owned()))
     }
 
     pub async fn get_authorization_url(
