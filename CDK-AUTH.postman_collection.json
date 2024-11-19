@@ -21,7 +21,7 @@
 					}
 				},
 				"url": {
-					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cyber-sherlock/register",
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/register",
 					"protocol": "https",
 					"host": [
 						"cdk-staging",
@@ -33,7 +33,7 @@
 						"api",
 						"v1",
 						"auth",
-						"cyber-sherlock",
+						"cdk-platform",
 						"register"
 					]
 				}
@@ -46,7 +46,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cyber-sherlock/callback?state=ifxgfS-R3_03U_aFYdkaNcdGDKzdDT_KLZbL2e3cZYs&code=Gbx5_5VF2RQ3tQbWDv6_d9Ie2KEysxm3lSpbwJoT6Vg",
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/callback?state=ifxgfS-R3_03U_aFYdkaNcdGDKzdDT_KLZbL2e3cZYs&code=Gbx5_5VF2RQ3tQbWDv6_d9Ie2KEysxm3lSpbwJoT6Vg",
 					"protocol": "https",
 					"host": [
 						"cdk-staging",
@@ -58,7 +58,7 @@
 						"api",
 						"v1",
 						"auth",
-						"cyber-sherlock",
+						"cdk-platform",
 						"callback"
 					],
 					"query": [
@@ -114,7 +114,7 @@
 					}
 				},
 				"url": {
-					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cyber-sherlock/login",
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/login",
 					"protocol": "https",
 					"host": [
 						"cdk-staging",
@@ -126,7 +126,7 @@
 						"api",
 						"v1",
 						"auth",
-						"cyber-sherlock",
+						"cdk-platform",
 						"login"
 					]
 				}
