@@ -1,6 +1,6 @@
 /api/v1
   /auth
-    /cdk-backend
+    /cdk-platform
       /login
         POST:
           auth: false
@@ -17,7 +17,7 @@
             code: string
             state: string
             example:
-              /api/v1/auth/cdk-backend/callback?code=9xa9-sdA5PQv5dL9GzWzD49LwQdhTxrk5Q840tlmWcM&state=yhilzLYmc-YFQnUGmpH5A3eyB79gg6XUW0GKdZaBR0w
+              /api/v1/auth/cdk-platform/callback?code=9xa9-sdA5PQv5dL9GzWzD49LwQdhTxrk5Q840tlmWcM&state=yhilzLYmc-YFQnUGmpH5A3eyB79gg6XUW0GKdZaBR0w
       /register
         POST:
           auth: false
