@@ -13,7 +13,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    //\"phone\": \"+380669993370\",\n    \"email\": \"tmkmann4@gmail.com\",\n    \"password\": \"12345678\",\n    \"verify_password\": \"12345678\"\n}",
+					"raw": "{\n    //\"phone\": \"+380669993370\",\n    \"email\": \"tmkmann@gmail.com\",\n    \"password\": \"12345678\",\n    \"verify_password\": \"12345678\"\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -46,7 +46,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/callback?state=ifxgfS-R3_03U_aFYdkaNcdGDKzdDT_KLZbL2e3cZYs&code=Gbx5_5VF2RQ3tQbWDv6_d9Ie2KEysxm3lSpbwJoT6Vg",
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/callback?state=AOSKNXbbIQJmxEcykeqXTyGlEdEJ0t55i4MkSsuX2uA&code=m4YqhMiOCbiBDIVz79IuAFkr22CHYYTMvMBsn53bEf8",
 					"protocol": "https",
 					"host": [
 						"cdk-staging",
@@ -64,11 +64,89 @@
 					"query": [
 						{
 							"key": "state",
-							"value": "ifxgfS-R3_03U_aFYdkaNcdGDKzdDT_KLZbL2e3cZYs"
+							"value": "AOSKNXbbIQJmxEcykeqXTyGlEdEJ0t55i4MkSsuX2uA"
 						},
 						{
 							"key": "code",
-							"value": "Gbx5_5VF2RQ3tQbWDv6_d9Ie2KEysxm3lSpbwJoT6Vg"
+							"value": "m4YqhMiOCbiBDIVz79IuAFkr22CHYYTMvMBsn53bEf8"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Forgot-password",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"tmkmann@gmail.com\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/forgot-password",
+					"protocol": "https",
+					"host": [
+						"cdk-staging",
+						"glitchd",
+						"network"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"cdk-platform",
+						"forgot-password"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Forgot-password-callback",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"password\": \"22222223\",\n    \"verify_password\": \"22222223\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://cdk-staging.glitchd.network:8080/api/v1/auth/cdk-platform/forgot-password-callback?state=DzabnIoh8Cbi645gJ2vDP_GF6V6tWraZFKSS7YihZ30&code=nuD5I-0FAzb3h1K5gHwEFPL-JhrAZoh9Hhhf7go9EIM",
+					"protocol": "https",
+					"host": [
+						"cdk-staging",
+						"glitchd",
+						"network"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"cdk-platform",
+						"forgot-password-callback"
+					],
+					"query": [
+						{
+							"key": "state",
+							"value": "DzabnIoh8Cbi645gJ2vDP_GF6V6tWraZFKSS7YihZ30"
+						},
+						{
+							"key": "code",
+							"value": "nuD5I-0FAzb3h1K5gHwEFPL-JhrAZoh9Hhhf7go9EIM"
 						}
 					]
 				}
@@ -106,7 +184,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\"email\":\"tmkmann@gmail.com\",\"password\":\"12345678\"}",
+					"raw": "{\"email\":\"tmkmann@gmail.com\",\"password\":\"22222223\"}",
 					"options": {
 						"raw": {
 							"language": "json"
