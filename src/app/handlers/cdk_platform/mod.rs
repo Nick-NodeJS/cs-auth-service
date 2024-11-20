@@ -1,4 +1,5 @@
 pub mod auth_callback;
-pub mod change_password;
+pub mod forgot_password;
+pub mod forgot_password_callback;
 pub mod login;
 pub mod register;

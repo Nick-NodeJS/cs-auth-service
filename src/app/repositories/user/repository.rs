@@ -106,6 +106,17 @@ impl UserRepository {
         let user = self.update_user(user_id, query).await?;
         Ok(user)
     }
+
+    pub async fn update_user_with_hash(
+        &mut self,
+        user_id: &ObjectId,
+        hash: String,
+    ) -> Result<User, UserRepositoryError> {
+        let query = get_update_user_hash(hash);
+        let user = self.update_user(user_id, query).await?;
+        Ok(user)
+    }
+
     fn get_collection(&self) -> Collection<User> {
         self.storage.get_collection::<User>(&self.collection)
     }
@@ -190,6 +201,12 @@ impl UserRepository {
             .delete_one(get_find_user_by_id_query(user_id), None)
             .await?;
         Ok(())
+    }
+}
+
+fn get_update_user_hash(hash: String) -> Document {
+    doc! {
+        "cdk_platform.hash": hash,
     }
 }
 

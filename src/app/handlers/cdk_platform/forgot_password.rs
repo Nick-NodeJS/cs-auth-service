@@ -3,7 +3,7 @@ use crate::app::{
     app_error::AppError,
     handlers::common::response::USER_WITH_THE_CREDENTIALS_DOES_NOT_EXISTS,
     models::session::Session,
-    providers::cdk_platform::common::ChangePasswordQueryData,
+    providers::cdk_platform::common::ForgotPasswordQueryData,
     services::common::error_as_json,
 };
 use actix_web::{web, HttpResponse};
@@ -11,9 +11,9 @@ use actix_web_validator::Json;
 use serde_json::json;
 
 /// return CdkPlatform Auth URL as json
-pub async fn change_password(
+pub async fn forgot_password(
     app_data: web::Data<AppData>,
-    query_data: Json<ChangePasswordQueryData>,
+    query_data: Json<ForgotPasswordQueryData>,
     session: Session,
 ) -> Result<HttpResponse, AppError> {
     //TODO: check if it possible validate on request query parsing step
@@ -32,7 +32,7 @@ pub async fn change_password(
     let mut cdk_platform_auth_provider = app_data.cdk_platform_auth_provider.lock()?;
 
     let (auth_url, code) =
-        cdk_platform_auth_provider.get_change_password_callback_url(&query_data, session).await?;
+        cdk_platform_auth_provider.get_forgot_password_callback_url(&query_data, session).await?;
 
     // Ok(HttpResponse::Ok().json(auth_url_as_json(&auth_url)))
     // Temporaraly return code on registration request

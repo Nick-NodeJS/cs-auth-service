@@ -44,13 +44,13 @@ pub struct Credentials {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, Validate)]
-pub struct ChangePasswordQueryData {
+pub struct ForgotPasswordQueryData {
     #[validate(email)]
     pub email: Option<String>,
     #[validate(phone)]
     pub phone: Option<String>,
 }
-impl ChangePasswordQueryData {
+impl ForgotPasswordQueryData {
     pub fn validate(&self) -> Result<(), ValidationError> {
         check_email_and_phone(&self.email, &self.phone)
     }
@@ -60,6 +60,14 @@ impl ChangePasswordQueryData {
             phone: self.phone.clone(),
         }
     }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Validate)]
+pub struct ForgotPasswordCallbackQueryData {
+    #[validate(length(min = 8, max = 128))]
+    pub password: String,
+    #[validate(must_match(other = "password"))]
+    pub verify_password: String,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, Validate)]
@@ -119,6 +127,27 @@ impl FromRedisValue for RegisterCacheData {
     fn from_redis_value(value: &RedisValue) -> RedisResult<RegisterCacheData> {
         match *value {
             RedisValue::Data(ref data) => Ok(serde_json::from_slice::<RegisterCacheData>(data)?),
+            _ => Err(RedisError::from((
+                ErrorKind::TypeError,
+                "Response was of incompatible type",
+                format!("(response was {:?})", value),
+            ))),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ForgotPasswordCacheData {
+    pub pkce_code_verifier: String,
+    pub session: Session,
+    pub email: Option<String>,
+    pub phone: Option<String>,
+}
+
+impl FromRedisValue for ForgotPasswordCacheData {
+    fn from_redis_value(value: &RedisValue) -> RedisResult<ForgotPasswordCacheData> {
+        match *value {
+            RedisValue::Data(ref data) => Ok(serde_json::from_slice::<ForgotPasswordCacheData>(data)?),
             _ => Err(RedisError::from((
                 ErrorKind::TypeError,
                 "Response was of incompatible type",

@@ -16,8 +16,8 @@ use actix_web_validator::JsonConfig;
 use crate::app::app_data::AppData;
 use crate::app::app_error::error_handler;
 use crate::app::common::api_path::{
-    API, AUTH, CALLBACK, CDK_PLATFORM, CHANGE_PASSWORD, FACEBOOK, GOOGLE, LOGIN, LOGOUT, ME,
-    REGISTER, STATUS, USER, V1,
+    API, AUTH, CALLBACK, CDK_PLATFORM, FACEBOOK, FORGOT_PASSWORD, FORGOT_PASSWORD_CALLBACK, GOOGLE,
+    LOGIN, LOGOUT, ME, REGISTER, STATUS, USER, V1,
 };
 use crate::app::handlers::logout::logout;
 use crate::app::handlers::me::me;
@@ -30,8 +30,9 @@ use env_logger::Env;
 use log::info;
 
 use crate::app::handlers::cdk_platform::{
-    auth_callback::auth_callback as cdk_platform_auth_callback, change_password::change_password,
-    login::login as login_with_cdk_platform, register::register as cdk_platform_register,
+    auth_callback::auth_callback as cdk_platform_auth_callback, forgot_password::forgot_password,
+    forgot_password_callback::forgot_password_callback, login::login as login_with_cdk_platform,
+    register::register as cdk_platform_register,
 };
 use crate::app::handlers::facebook::{
     auth_callback::auth_callback as facebook_auth_callback, login::login as login_with_facebook,
@@ -86,7 +87,11 @@ pub async fn run() -> std::io::Result<()> {
                                         .route(LOGIN, web::post().to(login_with_cdk_platform))
                                         .route(CALLBACK, web::get().to(cdk_platform_auth_callback))
                                         .route(REGISTER, web::post().to(cdk_platform_register))
-                                        .route(CHANGE_PASSWORD, web::post().to(change_password)),
+                                        .route(FORGOT_PASSWORD, web::post().to(forgot_password))
+                                        .route(
+                                            FORGOT_PASSWORD_CALLBACK,
+                                            web::post().to(forgot_password_callback),
+                                        ),
                                 )
                                 .service(
                                     web::scope(FACEBOOK)

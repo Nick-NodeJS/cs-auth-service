@@ -28,6 +28,28 @@
                 "password": "12345678",
                 "verify_password": "12345678"
               }
+      /forgot-password
+        POST:
+          auth: false
+          body:
+            example:
+              {
+                "email": "tmkmann@gmail.com"
+              }
+      /forgot-password-callback
+        GET:
+          auth: false
+          query:
+            code: string
+            state: string
+            example:
+              /api/v1/auth/cdk-platform/forgot-password-callback?code=9xa9-sdA5PQv5dL9GzWzD49LwQdhTxrk5Q840tlmWcM&state=yhilzLYmc-YFQnUGmpH5A3eyB79gg6XUW0GKdZaBR0w
+            body:
+            example:
+              {
+                "password": "12345678",
+                "verify_password": "12345678"
+              }
     /google
       /login
         GET:

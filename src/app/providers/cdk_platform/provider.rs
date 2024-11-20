@@ -1,5 +1,7 @@
 use chrono::{Duration, Utc};
 use oauth2::PkceCodeChallenge;
+use redis::FromRedisValue;
+use serde::Serialize;
 use url::Url;
 
 use crate::{
@@ -17,7 +19,8 @@ use crate::{
 
 use super::{
     common::{
-        hash_password, AccessTokenClaims, ChangePasswordQueryData, RefreshTokenClaims, RegisterCacheData, RegisterQueryData
+        hash_password, AccessTokenClaims, Credentials, ForgotPasswordCacheData,
+        ForgotPasswordQueryData, RefreshTokenClaims, RegisterCacheData, RegisterQueryData,
     },
     error::CdkPlatformAuthProviderError,
 };
@@ -41,13 +44,33 @@ impl CdkPlatformAuthProvider {
         }
     }
 
-    pub async fn get_change_password_callback_url(
+    pub async fn get_forgot_password_callback_url(
         &mut self,
-        change_password_query_data: &ChangePasswordQueryData,
+        forgot_password_query_data: &ForgotPasswordQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
-        // TODO: implement change_password logic
-        Ok(("fake_url".to_owned(), "fake_auth_code".to_owned()))
+        // Create a PKCE code verifier and SHA-256 encode it as a code challenge.
+        let (pkce_code_challenge, pkce_code_verifier) = PkceCodeChallenge::new_random_sha256();
+        let code = &pkce_code_challenge.as_str().to_string();
+        let auth_url = Url::parse_with_params(
+            self.config.auth_callback_url.as_ref(),
+            &[("state", pkce_code_verifier.secret().to_string())],
+        )?;
+        // set auth data to cache
+        let forgot_password_cache_data = ForgotPasswordCacheData {
+            pkce_code_verifier: pkce_code_verifier.secret().to_string(),
+            session,
+            email: forgot_password_query_data.email.clone(),
+            phone: forgot_password_query_data.phone.clone(),
+        };
+        self.set_data_to_cache(code, &forgot_password_cache_data)?;
+
+        self.send_code(
+            code.clone().as_ref(),
+            &forgot_password_query_data.to_credentials(),
+        )
+        .await?;
+        Ok((auth_url.to_string(), code.to_string()))
     }
 
     pub async fn get_authorization_url(
@@ -75,47 +98,44 @@ impl CdkPlatformAuthProvider {
             email: register_query_data.email.clone(),
             phone: register_query_data.phone.clone(),
         };
-        self.set_auth_data_to_cache(code, &register_cache_data)?;
+        self.set_data_to_cache(code, &register_cache_data)?;
 
-        self.send_auth_code(code.clone().as_ref(), register_query_data).await?;
+        self.send_code(code.clone().as_ref(), &register_query_data.to_credentials())
+            .await?;
         Ok((auth_url.to_string(), code.to_string()))
     }
 
-    pub fn set_auth_data_to_cache(
-        &mut self,
-        key: &str,
-        data: &RegisterCacheData,
-    ) -> Result<(), ProviderError> {
+    pub fn set_data_to_cache<T>(&mut self, key: &str, data: &T) -> Result<(), ProviderError>
+    where
+        T: Serialize,
+    {
         self.cache_service
             .set_value_with_ttl(key, data, self.config.cache_state_ttl_sec)?;
         Ok(())
     }
 
-    pub async fn send_auth_code(
-        &mut self,
-        code: &str,
-        register_query_data: &RegisterQueryData,
-    ) -> Result<(), ProviderError> {
-        if let Some(email) = register_query_data.email.to_owned() {
+    pub async fn send_code(&mut self, code: &str, data: &Credentials) -> Result<(), ProviderError> {
+        if let Some(email) = data.email.to_owned() {
             //TODO: implement auth email to send not only code
             self.notification_provider.send_email(code, email).await?;
         } else {
-            let mobile = register_query_data.phone.to_owned().ok_or(
-                ProviderError::CdkPlatformAuthProviderError(
-                    CdkPlatformAuthProviderError::BadLoginQueryData,
-                ),
-            )?;
+            let mobile =
+                data.phone
+                    .to_owned()
+                    .ok_or(ProviderError::CdkPlatformAuthProviderError(
+                        CdkPlatformAuthProviderError::BadLoginQueryData,
+                    ))?;
             //TODO: implement auth message to send not only code
             self.notification_provider.send_mobile(code, mobile)?;
         }
         Ok(())
     }
 
-    pub fn get_register_cache_data_by_code(
-        &mut self,
-        code: &str,
-    ) -> Result<RegisterCacheData, ProviderError> {
-        let data = self.cache_service.get_value::<RegisterCacheData>(code)?;
+    pub fn get_cache_data_by_code<T>(&mut self, code: &str) -> Result<T, ProviderError>
+    where
+        T: FromRedisValue + std::fmt::Debug,
+    {
+        let data = self.cache_service.get_value::<T>(code)?;
         log::debug!("{:?}", &data);
         if let Some(register_data) = data {
             // delete cache register data to avoid using it again

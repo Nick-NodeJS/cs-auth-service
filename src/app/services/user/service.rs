@@ -87,6 +87,18 @@ impl UserService {
         Ok(user)
     }
 
+    pub async fn update_user_hash(
+        &mut self,
+        user_id: &ObjectId,
+        hash: String,
+    ) -> Result<User, UserServiceError> {
+        let user = self
+            .user_repository
+            .update_user_with_hash(user_id, hash)
+            .await?;
+        Ok(user)
+    }
+
     pub async fn get_user_by_profile(
         &mut self,
         user_profile: UserProfile,

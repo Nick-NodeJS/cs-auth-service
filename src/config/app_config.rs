@@ -6,6 +6,7 @@ use shared_lib::validation::{is_valid_ipv4, validate_ip_port};
 pub struct AppConfig {
     pub app_id: String,
     pub auth_callback_url: String,
+    pub forgot_password_callback_url: String,
     pub cache_state_ttl_sec: u64,
     pub server_address: String,
     pub server_port: u16,
@@ -45,6 +46,9 @@ impl AppConfig {
         let auth_callback_url = dotenv::var("AUTH_CALLBACK_URL")
             .expect("Missing the AUTH_CALLBACK_URL environment variable.");
 
+        let forgot_password_callback_url = dotenv::var("FORGOT_PASSWORD_CALLBACK_URL")
+            .expect("Missing the FORGOT_PASSWORD_CALLBACK_URL environment variable.");
+
         let jwt_access_token_ttl_sec = dotenv::var("ACCESS_TOKEN_TTL_SEC")
             .expect("ACCESS_TOKEN_TTL_SEC environment variable is not set")
             .parse()
@@ -63,17 +67,18 @@ impl AppConfig {
             .parse()
             .expect("Invalid CACHE_STATE_TTL_SEC");
 
-        let aws_from_address =
-            dotenv::var("AWS_FROM_ADDRESS").expect("AWS_FROM_ADDRESS environment variable is not set");
-        let aws_access_key_id =
-            dotenv::var("AWS_ACCESS_KEY_ID").expect("AWS_ACCESS_KEY_ID environment variable is not set");
-        let aws_secret_access_key =
-            dotenv::var("AWS_SECRET_ACCESS_KEY").expect("AWS_SECRET_ACCESS_KEY environment variable is not set");
+        let aws_from_address = dotenv::var("AWS_FROM_ADDRESS")
+            .expect("AWS_FROM_ADDRESS environment variable is not set");
+        let aws_access_key_id = dotenv::var("AWS_ACCESS_KEY_ID")
+            .expect("AWS_ACCESS_KEY_ID environment variable is not set");
+        let aws_secret_access_key = dotenv::var("AWS_SECRET_ACCESS_KEY")
+            .expect("AWS_SECRET_ACCESS_KEY environment variable is not set");
         let aws_region =
             dotenv::var("AWS_REGION").expect("AWS_REGION environment variable is not set");
         Self {
             app_id,
             auth_callback_url,
+            forgot_password_callback_url,
             cache_state_ttl_sec,
             jwt_access_token_ttl_sec,
             jwt_refresh_token_ttl_sec,
