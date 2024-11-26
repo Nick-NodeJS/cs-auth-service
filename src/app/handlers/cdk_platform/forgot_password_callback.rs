@@ -10,7 +10,7 @@ use crate::app::{
     handlers::common::response::{NO_USER_FOUND, SUCCESS, USER_SHOULD_RELOGIN},
     models::{session::Session, user_profile::UserProfile},
     providers::{
-        cdk_platform::{common::{hash_password, Credentials, ForgotPasswordCacheData, ForgotPasswordCallbackQueryData}, error::CdkPlatformAuthProviderError, provider::CdkPlatformAuthProvider}, common::parse_callback_query_string, error::ProviderError
+        cdk_platform::{common::{hash_password, Credentials, CallbackCacheData, ForgotPasswordCallbackQueryData}, error::CdkPlatformAuthProviderError, provider::CdkPlatformAuthProvider}, common::parse_callback_query_string, error::ProviderError
     },
     services::common::{error_as_json, result_as_json},
 };
@@ -28,7 +28,7 @@ pub async fn forgot_password_callback(
     log::debug!("{:?}", &callback_query_data.code);
     // Check if state the same it sent on login step
     let forgot_password_cache_data =
-        cdk_platform_auth_provider.get_cache_data_by_code::<ForgotPasswordCacheData>(&callback_query_data.code)?;
+        cdk_platform_auth_provider.get_cache_data_by_code::<CallbackCacheData>(&callback_query_data.code)?;
 
     CdkPlatformAuthProvider::validate_callback_state(
         &forgot_password_cache_data.pkce_code_verifier,

@@ -9,7 +9,7 @@ use crate::app::{
     handlers::common::response::{SUCCESS, USER_SHOULD_RELOGIN},
     models::{session::Session, user_profile::UserProfile},
     providers::{
-        cdk_platform::{common::RegisterCacheData, provider::CdkPlatformAuthProvider}, common::parse_callback_query_string
+        cdk_platform::{common::CallbackCacheData, provider::CdkPlatformAuthProvider}, common::parse_callback_query_string
     },
     services::common::{error_as_json, result_as_json},
 };
@@ -26,7 +26,7 @@ pub async fn auth_callback(
     log::debug!("{:?}", &callback_query_data.code);
     // Check if state the same it sent on login step
     let register_cache_data =
-        cdk_platform_auth_provider.get_cache_data_by_code::<RegisterCacheData>(&callback_query_data.code)?;
+        cdk_platform_auth_provider.get_cache_data_by_code::<CallbackCacheData>(&callback_query_data.code)?;
 
     CdkPlatformAuthProvider::validate_callback_state(
         &register_cache_data.pkce_code_verifier,

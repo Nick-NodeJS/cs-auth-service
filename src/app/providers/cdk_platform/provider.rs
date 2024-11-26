@@ -1,3 +1,4 @@
+use base64::Engine;
 use chrono::{Duration, Utc};
 use oauth2::PkceCodeChallenge;
 use redis::FromRedisValue;
@@ -19,8 +20,8 @@ use crate::{
 
 use super::{
     common::{
-        hash_password, AccessTokenClaims, Credentials, ForgotPasswordCacheData,
-        ForgotPasswordQueryData, RefreshTokenClaims, RegisterCacheData, RegisterQueryData,
+        hash_password, AccessTokenClaims, Credentials,
+        ForgotPasswordQueryData, RefreshTokenClaims, CallbackCacheData, RegisterQueryData,
     },
     error::CdkPlatformAuthProviderError,
 };
@@ -49,35 +50,59 @@ impl CdkPlatformAuthProvider {
         forgot_password_query_data: &ForgotPasswordQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
+
+        if let Some(email) = &forgot_password_query_data.email {
+            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            if let Some(cache_data) = self.cache_service.get_value::<CallbackCacheData>(&email_cache_key)? {
+                return Ok((cache_data.callback_url, "na".to_owned()));
+            };
+        }
+
         // Create a PKCE code verifier and SHA-256 encode it as a code challenge.
         let (pkce_code_challenge, pkce_code_verifier) = PkceCodeChallenge::new_random_sha256();
         let code = &pkce_code_challenge.as_str().to_string();
-        let auth_url = Url::parse_with_params(
+        let callback_url = Url::parse_with_params(
             self.config.auth_callback_url.as_ref(),
             &[("state", pkce_code_verifier.secret().to_string())],
         )?;
         // set auth data to cache
-        let forgot_password_cache_data = ForgotPasswordCacheData {
+        let callback_cache_data = CallbackCacheData {
             pkce_code_verifier: pkce_code_verifier.secret().to_string(),
             session,
             email: forgot_password_query_data.email.clone(),
             phone: forgot_password_query_data.phone.clone(),
+            hash: None,
+            callback_url: callback_url.to_string(), 
         };
-        self.set_data_to_cache(code, &forgot_password_cache_data)?;
+        self.set_data_to_cache(code, &callback_cache_data)?;
 
         self.send_code(
             code.clone().as_ref(),
             &forgot_password_query_data.to_credentials(),
         )
         .await?;
-        Ok((auth_url.to_string(), code.to_string()))
+
+        if let Some(email) = &forgot_password_query_data.email {
+            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            self.set_data_to_cache(&email_cache_key, &callback_cache_data)?;
+        }
+
+        Ok((callback_url.to_string(), code.to_string()))
     }
 
-    pub async fn get_authorization_url(
+    pub async fn get_callback_url(
         &mut self,
         register_query_data: &RegisterQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
+
+        if let Some(email) = &register_query_data.email {
+            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            if let Some(cache_data) = self.cache_service.get_value::<CallbackCacheData>(&email_cache_key)? {
+                return Ok((cache_data.callback_url, "na".to_owned()));
+            };
+        }
+
         // Create a PKCE code verifier and SHA-256 encode it as a code challenge.
         let (pkce_code_challenge, pkce_code_verifier) = PkceCodeChallenge::new_random_sha256();
         let code = &pkce_code_challenge.as_str().to_string();
@@ -86,22 +111,30 @@ impl CdkPlatformAuthProvider {
             &[("state", pkce_code_verifier.secret().to_string())],
         )?;
         // set auth data to cache
-        let register_cache_data = RegisterCacheData {
+        let callback_cache_data = CallbackCacheData {
             pkce_code_verifier: pkce_code_verifier.secret().to_string(),
             session,
             //TODO: investigate how to optimize pwd hashing to decrease operation time
-            hash: hash_password(register_query_data.password.as_str()).map_err(|_| {
+            hash: Some(hash_password(register_query_data.password.as_str()).map_err(|_| {
                 ProviderError::CdkPlatformAuthProviderError(
                     CdkPlatformAuthProviderError::Argon2PassHashError,
                 )
-            })?,
+            })?),
             email: register_query_data.email.clone(),
             phone: register_query_data.phone.clone(),
+            callback_url: auth_url.to_string(),
         };
-        self.set_data_to_cache(code, &register_cache_data)?;
+
+        self.set_data_to_cache(code, &callback_cache_data)?;
 
         self.send_code(code.clone().as_ref(), &register_query_data.to_credentials())
             .await?;
+
+        if let Some(email) = &register_query_data.email {
+            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            self.set_data_to_cache(&email_cache_key, &callback_cache_data)?;
+        }
+
         Ok((auth_url.to_string(), code.to_string()))
     }
 
@@ -197,8 +230,12 @@ impl CdkPlatformAuthProvider {
 
     pub fn create_user_profile(
         &self,
-        user_data: &RegisterCacheData,
+        user_data: &CallbackCacheData,
     ) -> Result<CdkPlatformProfile, ProviderError> {
+        let hash = match user_data.hash.clone() {
+            Some(password_hash) => password_hash,
+            None => return Err(ProviderError::CallbackStateCacheError),
+        };
         let user_profile = CdkPlatformProfile {
             user_id: user_data.session.user_id,
             name: String::from(""),
@@ -207,7 +244,7 @@ impl CdkPlatformAuthProvider {
             phone: user_data.phone.clone(),
             phone_verified: false,
             picture: None,
-            hash: user_data.hash.clone(),
+            hash,
         };
         Ok(user_profile)
     }

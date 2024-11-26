@@ -20,7 +20,7 @@ pub async fn forgot_password(
     query_data.validate()?;
 
     // Check if user with the credentials exists
-    let mut user_service = app_data.user_service.lock()?;
+    let user_service = app_data.user_service.lock()?;
     if user_service
         .find_user_by_credentials(&query_data.to_credentials())
         .await?
