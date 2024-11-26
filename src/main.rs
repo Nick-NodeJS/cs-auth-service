@@ -13,7 +13,6 @@ async fn main() -> std::io::Result<()> {
 /*
 TODO:
 - investigate if it makes sense to enable caching on handlers
-- implement me endpoint
 - set swagger
 - add tests
 Extra:

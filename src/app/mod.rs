@@ -74,39 +74,34 @@ pub async fn run() -> std::io::Result<()> {
             .app_data(web::Data::new(app_data.clone()))
             .app_data(JsonConfig::default().error_handler(error_handler))
             .service(
-                web::scope(API).service(
-                    web::scope(V1)
-                        .wrap(SessionMiddleware::new(
-                            session_cache_service.clone(),
-                            SessionConfig::new(),
-                        ))
-                        .service(
-                            web::scope(AUTH)
-                                .service(
-                                    web::scope(CDK_PLATFORM)
-                                        .route(LOGIN, web::post().to(login_with_cdk_platform))
-                                        .route(CALLBACK, web::get().to(cdk_platform_auth_callback))
-                                        .route(REGISTER, web::post().to(cdk_platform_register))
-                                        .route(FORGOT_PASSWORD, web::post().to(forgot_password))
-                                        .route(
-                                            FORGOT_PASSWORD_CALLBACK,
-                                            web::post().to(forgot_password_callback),
-                                        ),
-                                )
-                                .service(
-                                    web::scope(FACEBOOK)
-                                        .route(LOGIN, web::get().to(login_with_facebook))
-                                        .route(CALLBACK, web::get().to(facebook_auth_callback)),
-                                )
-                                .service(
-                                    web::scope(GOOGLE)
-                                        .route(LOGIN, web::get().to(login_with_google))
-                                        .route(CALLBACK, web::get().to(google_auth_callback)),
-                                )
-                                .route(LOGOUT, web::get().to(logout)),
-                        )
-                        .service(web::scope(USER).route(ME, web::get().to(me))),
-                ),
+                web::scope(AUTH)
+                    .wrap(SessionMiddleware::new(
+                        session_cache_service.clone(),
+                        SessionConfig::new(),
+                    ))
+                    .service(
+                        web::scope(CDK_PLATFORM)
+                            .route(LOGIN, web::post().to(login_with_cdk_platform))
+                            .route(CALLBACK, web::get().to(cdk_platform_auth_callback))
+                            .route(REGISTER, web::post().to(cdk_platform_register))
+                            .route(FORGOT_PASSWORD, web::post().to(forgot_password))
+                            .route(
+                                FORGOT_PASSWORD_CALLBACK,
+                                web::post().to(forgot_password_callback),
+                            ),
+                    )
+                    .service(
+                        web::scope(FACEBOOK)
+                            .route(LOGIN, web::get().to(login_with_facebook))
+                            .route(CALLBACK, web::get().to(facebook_auth_callback)),
+                    )
+                    .service(
+                        web::scope(GOOGLE)
+                            .route(LOGIN, web::get().to(login_with_google))
+                            .route(CALLBACK, web::get().to(google_auth_callback)),
+                    )
+                    .route(LOGOUT, web::get().to(logout))
+                    .service(web::scope(USER).route(ME, web::get().to(me))),
             )
             .route(STATUS, web::get().to(status))
     })
