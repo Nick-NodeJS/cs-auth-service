@@ -107,6 +107,7 @@ impl SessionService {
         cookie.set_http_only(config.http_only);
         cookie.set_same_site(config.same_site);
         cookie.set_path(config.path.clone());
+        cookie.set_domain("glitchd.network");
 
         if let Some(max_age) = config.max_age {
             cookie.set_max_age(max_age);

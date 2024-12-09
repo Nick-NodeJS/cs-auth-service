@@ -20,8 +20,8 @@ use crate::{
 
 use super::{
     common::{
-        hash_password, AccessTokenClaims, Credentials,
-        ForgotPasswordQueryData, RefreshTokenClaims, CallbackCacheData, RegisterQueryData,
+        hash_password, AccessTokenClaims, CallbackCacheData, Credentials, ForgotPasswordQueryData,
+        RefreshTokenClaims, RegisterQueryData,
     },
     error::CdkPlatformAuthProviderError,
 };
@@ -50,10 +50,12 @@ impl CdkPlatformAuthProvider {
         forgot_password_query_data: &ForgotPasswordQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
-
         if let Some(email) = &forgot_password_query_data.email {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
-            if let Some(cache_data) = self.cache_service.get_value::<CallbackCacheData>(&email_cache_key)? {
+            if let Some(cache_data) = self
+                .cache_service
+                .get_value::<CallbackCacheData>(&email_cache_key)?
+            {
                 return Ok((cache_data.callback_url, "na".to_owned()));
             };
         }
@@ -72,13 +74,14 @@ impl CdkPlatformAuthProvider {
             email: forgot_password_query_data.email.clone(),
             phone: forgot_password_query_data.phone.clone(),
             hash: None,
-            callback_url: callback_url.to_string(), 
+            callback_url: callback_url.to_string(),
         };
         self.set_data_to_cache(code, &callback_cache_data)?;
 
         self.send_code(
             code.clone().as_ref(),
             &forgot_password_query_data.to_credentials(),
+            &callback_url,
         )
         .await?;
 
@@ -95,10 +98,12 @@ impl CdkPlatformAuthProvider {
         register_query_data: &RegisterQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
-
         if let Some(email) = &register_query_data.email {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
-            if let Some(cache_data) = self.cache_service.get_value::<CallbackCacheData>(&email_cache_key)? {
+            if let Some(cache_data) = self
+                .cache_service
+                .get_value::<CallbackCacheData>(&email_cache_key)?
+            {
                 return Ok((cache_data.callback_url, "na".to_owned()));
             };
         }
@@ -115,11 +120,13 @@ impl CdkPlatformAuthProvider {
             pkce_code_verifier: pkce_code_verifier.secret().to_string(),
             session,
             //TODO: investigate how to optimize pwd hashing to decrease operation time
-            hash: Some(hash_password(register_query_data.password.as_str()).map_err(|_| {
-                ProviderError::CdkPlatformAuthProviderError(
-                    CdkPlatformAuthProviderError::Argon2PassHashError,
-                )
-            })?),
+            hash: Some(
+                hash_password(register_query_data.password.as_str()).map_err(|_| {
+                    ProviderError::CdkPlatformAuthProviderError(
+                        CdkPlatformAuthProviderError::Argon2PassHashError,
+                    )
+                })?,
+            ),
             email: register_query_data.email.clone(),
             phone: register_query_data.phone.clone(),
             callback_url: auth_url.to_string(),
@@ -127,8 +134,12 @@ impl CdkPlatformAuthProvider {
 
         self.set_data_to_cache(code, &callback_cache_data)?;
 
-        self.send_code(code.clone().as_ref(), &register_query_data.to_credentials())
-            .await?;
+        self.send_code(
+            code.clone().as_ref(),
+            &register_query_data.to_credentials(),
+            &auth_url,
+        )
+        .await?;
 
         if let Some(email) = &register_query_data.email {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
@@ -147,10 +158,20 @@ impl CdkPlatformAuthProvider {
         Ok(())
     }
 
-    pub async fn send_code(&mut self, code: &str, data: &Credentials) -> Result<(), ProviderError> {
+    pub async fn send_code(
+        &mut self,
+        code: &str,
+        data: &Credentials,
+        callback_url: &Url,
+    ) -> Result<(), ProviderError> {
         if let Some(email) = data.email.to_owned() {
             //TODO: implement auth email to send not only code
-            self.notification_provider.send_email(code, email).await?;
+            let mut url = callback_url.clone();
+            url.set_query(Some(format!("code={}", code).as_ref()));
+            let message = url.to_string();
+            self.notification_provider
+                .send_email(&message, email)
+                .await?;
         } else {
             let mobile =
                 data.phone
