@@ -136,6 +136,7 @@ impl CdkPlatformAuthProvider {
 
         self.send_code(
             code.clone().as_ref(),
+            pkce_code_verifier.secret().to_string().as_ref(),
             &register_query_data.to_credentials(),
             &auth_url,
         )
@@ -161,13 +162,14 @@ impl CdkPlatformAuthProvider {
     pub async fn send_code(
         &mut self,
         code: &str,
+        state: &str,
         data: &Credentials,
         callback_url: &Url,
     ) -> Result<(), ProviderError> {
         if let Some(email) = data.email.to_owned() {
             //TODO: implement auth email to send not only code
             let mut url = callback_url.clone();
-            url.set_query(Some(format!("code={}", code).as_ref()));
+            url.set_query(Some(format!("code={}&state={}", code, state).as_ref()));
             let message = url.to_string();
             self.notification_provider
                 .send_email(&message, email)
