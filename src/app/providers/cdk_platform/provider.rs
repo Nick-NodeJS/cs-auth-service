@@ -80,6 +80,7 @@ impl CdkPlatformAuthProvider {
 
         self.send_code(
             code.clone().as_ref(),
+            pkce_code_verifier.secret().to_string().as_ref(),
             &forgot_password_query_data.to_credentials(),
             &callback_url,
         )
