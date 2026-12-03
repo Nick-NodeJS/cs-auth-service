@@ -17,6 +17,7 @@ pub struct AppConfig {
     pub aws_access_key_id: String,
     pub aws_secret_access_key: String,
     pub aws_region: String,
+    pub debug_mode: bool,
 }
 
 impl AppConfig {
@@ -75,6 +76,9 @@ impl AppConfig {
             .expect("AWS_SECRET_ACCESS_KEY environment variable is not set");
         let aws_region =
             dotenv::var("AWS_REGION").expect("AWS_REGION environment variable is not set");
+        let debug_mode = dotenv::var("DEBUG_MODE")
+            .map(|v| matches!(v.to_lowercase().as_str(), "true" | "1"))
+            .unwrap_or(false);
         Self {
             app_id,
             auth_callback_url,
@@ -89,6 +93,7 @@ impl AppConfig {
             aws_access_key_id,
             aws_secret_access_key,
             aws_region,
+            debug_mode,
             // Add other configuration settings here
         }
     }

@@ -1,10 +1,10 @@
 use crate::app::{
     app_data::AppData,
     app_error::AppError,
-    handlers::common::response::USER_WITH_THE_CREDENTIALS_DOES_NOT_EXISTS,
+    handlers::common::response::{SUCCESS, USER_WITH_THE_CREDENTIALS_DOES_NOT_EXISTS},
     models::session::Session,
     providers::cdk_platform::common::ForgotPasswordQueryData,
-    services::common::error_as_json,
+    services::common::{error_as_json, result_as_json},
 };
 use actix_web::{web, HttpResponse};
 use actix_web_validator::Json;
@@ -34,7 +34,9 @@ pub async fn forgot_password(
     let (auth_url, code) =
         cdk_platform_auth_provider.get_forgot_password_callback_url(&query_data, session).await?;
 
-    // Ok(HttpResponse::Ok().json(auth_url_as_json(&auth_url)))
-    // Temporaraly return code on registration request
-    Ok(HttpResponse::Ok().json(json!({"authorization_url": auth_url, "code": code})))
+    // Return code on forgot password request in debug mode only
+    if cdk_platform_auth_provider.is_debug_mode() {
+        return Ok(HttpResponse::Ok().json(json!({"authorization_url": auth_url, "code": code})));
+    }
+    Ok(HttpResponse::Ok().json(result_as_json(SUCCESS)))
 }

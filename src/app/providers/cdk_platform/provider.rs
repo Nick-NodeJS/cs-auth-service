@@ -45,6 +45,10 @@ impl CdkPlatformAuthProvider {
         }
     }
 
+    pub fn is_debug_mode(&self) -> bool {
+        self.config.debug_mode
+    }
+
     pub async fn get_forgot_password_callback_url(
         &mut self,
         forgot_password_query_data: &ForgotPasswordQueryData,
