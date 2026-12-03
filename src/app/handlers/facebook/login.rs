@@ -12,7 +12,7 @@ pub async fn login(
     // Generate the authorization URL and params to verify it in next
     let facebook_provider = &app_data.facebook_provider;
 
-    let auth_url = facebook_provider.get_authorization_url_data(session)?;
+    let auth_url = facebook_provider.get_authorization_url_data(session).await?;
 
     Ok(HttpResponse::Ok().json(auth_url_as_json(&auth_url)))
 }

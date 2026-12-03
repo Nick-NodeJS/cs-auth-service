@@ -113,7 +113,7 @@ impl GoogleProvider {
         )
     }
 
-    pub fn set_auth_data_to_cache(
+    pub async fn set_auth_data_to_cache(
         &self,
         csrf_state: &str,
         login_cache_data: &LoginCacheData,
@@ -122,16 +122,16 @@ impl GoogleProvider {
             csrf_state,
             login_cache_data,
             self.config.google_cache_state_ttl_sec,
-        )?;
+        ).await?;
         Ok(())
     }
 
-    pub fn get_login_cache_data_by_state(
+    pub async fn get_login_cache_data_by_state(
         &self,
         state: &str,
     ) -> Result<LoginCacheData, ProviderError> {
         // Every provider has its own cache database
-        get_login_cache_data_by_state(&self.cache_service, state)
+        get_login_cache_data_by_state(&self.cache_service, state).await
     }
 
     /// It makes http request to GAPI and gets access token and refresh token.
@@ -302,7 +302,7 @@ impl GoogleProvider {
             &self.config.google_cache_certs_key,
             &certificates,
             expired_duration as u64,
-        )?;
+        ).await?;
         Ok(())
     }
 
@@ -311,7 +311,8 @@ impl GoogleProvider {
     ) -> Result<Option<Vec<GoogleCert>>, ProviderError> {
         let try_certs = self
             .cache_service
-            .get_value::<String>(&self.config.google_cache_certs_key)?;
+            .get_value::<String>(&self.config.google_cache_certs_key)
+            .await?;
         match try_certs {
             Some(certs_string) => {
                 let certs = serde_json::from_str::<Vec<GoogleCert>>(&certs_string)?;

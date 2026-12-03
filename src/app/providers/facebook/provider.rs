@@ -40,7 +40,7 @@ impl FacebookProvider {
         }
     }
 
-    pub fn get_authorization_url_data(
+    pub async fn get_authorization_url_data(
         &self,
         session: Session,
     ) -> Result<String, ProviderError> {
@@ -68,12 +68,12 @@ impl FacebookProvider {
             pkce_code_verifier: pkce_code_verifier.secret().to_string(),
             session,
         };
-        self.set_auth_data_to_cache(pkce_code_challenge.as_str(), &login_cache_data)?;
+        self.set_auth_data_to_cache(pkce_code_challenge.as_str(), &login_cache_data).await?;
 
         Ok(authorize_url.to_string())
     }
 
-    pub fn set_auth_data_to_cache(
+    pub async fn set_auth_data_to_cache(
         &self,
         csrf_state: &str,
         login_cache_data: &LoginCacheData,
@@ -82,16 +82,16 @@ impl FacebookProvider {
             csrf_state,
             login_cache_data,
             self.config.facebook_cache_state_ttl_sec,
-        )?;
+        ).await?;
         Ok(())
     }
 
-    pub fn get_login_cache_data_by_state(
+    pub async fn get_login_cache_data_by_state(
         &self,
         state: &str,
     ) -> Result<LoginCacheData, ProviderError> {
         // Every provider has its own cache database
-        get_login_cache_data_by_state(&self.cache_service, state)
+        get_login_cache_data_by_state(&self.cache_service, state).await
     }
 
     pub async fn get_tokens(&self, code: &str) -> Result<SessionTokens, ProviderError> {

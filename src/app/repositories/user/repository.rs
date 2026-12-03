@@ -34,12 +34,12 @@ impl UserRepository {
         &self,
         user_id: &ObjectId,
     ) -> Result<Option<User>, UserRepositoryError> {
-        if let Some(user) = self.get_user_by_id_from_cache(user_id)? {
+        if let Some(user) = self.get_user_by_id_from_cache(user_id).await? {
             return Ok(Some(user));
         };
         let user_from_storage = self.get_user_by_id_from_storage(user_id).await?;
         if let Some(user) = user_from_storage.clone() {
-            self.set_user_in_cache(&user)?;
+            self.set_user_in_cache(&user).await?;
         }
         Ok(user_from_storage)
     }
@@ -81,13 +81,13 @@ impl UserRepository {
         data_to_update: Document,
     ) -> Result<User, UserRepositoryError> {
         let user = self.update_user_in_storage(user_id, data_to_update).await?;
-        self.set_user_in_cache(&user)?;
+        self.set_user_in_cache(&user).await?;
         Ok(user)
     }
 
     pub async fn insert_user(&self, user: &User) -> Result<(), UserRepositoryError> {
         self.insert_user_in_storage(user).await?;
-        self.set_user_in_cache(user)?;
+        self.set_user_in_cache(user).await?;
         Ok(())
     }
 
@@ -121,13 +121,14 @@ impl UserRepository {
         self.storage.get_collection::<User>(&self.collection)
     }
 
-    fn get_user_by_id_from_cache(
+    async fn get_user_by_id_from_cache(
         &self,
         user_id: &ObjectId,
     ) -> Result<Option<User>, UserRepositoryError> {
         let try_user = self
             .cache
-            .get_value::<User>(&User::get_user_cache_key(user_id.to_string().as_ref()));
+            .get_value::<User>(&User::get_user_cache_key(user_id.to_string().as_ref()))
+            .await;
         let user = match try_user {
             Ok(user_string) => user_string,
             Err(err) => {
@@ -138,12 +139,12 @@ impl UserRepository {
         Ok(user)
     }
 
-    fn set_user_in_cache(&self, user: &User) -> Result<(), UserRepositoryError> {
+    async fn set_user_in_cache(&self, user: &User) -> Result<(), UserRepositoryError> {
         self.cache.set_data_with_ttl::<User>(
             &User::get_user_cache_key(user.id.to_string().as_ref()),
             user.to_owned(),
             self.config.user_cache_ttl_sec,
-        )?;
+        ).await?;
         Ok(())
     }
 
@@ -152,7 +153,7 @@ impl UserRepository {
         user_id: &ObjectId,
     ) -> Result<(), UserRepositoryError> {
         let key = User::get_user_cache_key(user_id.to_string().as_ref());
-        self.cache.delete_values(vec![key])?;
+        self.cache.delete_values(vec![key]).await?;
         Ok(())
     }
 

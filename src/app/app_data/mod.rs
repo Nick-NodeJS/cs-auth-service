@@ -35,13 +35,13 @@ impl AppData {
         let storage_service = StorageService::new().await?;
 
         // User Cache service
-        let user_cache_service = RedisCacheService::new(CacheServiceType::User)?;
+        let user_cache_service = RedisCacheService::new(CacheServiceType::User).await?;
 
         // Session Cache service
-        let session_cache_service = RedisCacheService::new(CacheServiceType::Session)?;
+        let session_cache_service = RedisCacheService::new(CacheServiceType::Session).await?;
 
         // Facebook Cache service
-        let facebook_cache_service = RedisCacheService::new(CacheServiceType::Facebook)?;
+        let facebook_cache_service = RedisCacheService::new(CacheServiceType::Facebook).await?;
 
         let facebook_config = FacebookConfig::new();
 
@@ -53,7 +53,7 @@ impl AppData {
         );
 
         // Google Cache service
-        let google_cache_service = RedisCacheService::new(CacheServiceType::Google)?;
+        let google_cache_service = RedisCacheService::new(CacheServiceType::Google).await?;
 
         let google_config = GoogleConfig::new();
 
@@ -69,7 +69,7 @@ impl AppData {
         let app_config = AppConfig::new();
         // CdkPlatformAuth Cache service
         let cdk_platform_auth_cache_service =
-            RedisCacheService::new(CacheServiceType::CdkPlatform)?;
+            RedisCacheService::new(CacheServiceType::CdkPlatform).await?;
 
         let notification_provider = NotificationProvider::new(
             Box::new(async_http_request),

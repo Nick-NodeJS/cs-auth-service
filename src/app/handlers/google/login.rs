@@ -19,7 +19,7 @@ pub async fn login(
         pkce_code_verifier,
         session,
     };
-    google_provider.set_auth_data_to_cache(csrf_state.secret().as_ref(), &login_cache_data)?;
+    google_provider.set_auth_data_to_cache(csrf_state.secret().as_ref(), &login_cache_data).await?;
 
     Ok(HttpResponse::Ok().json(auth_url_as_json(authorize_url.as_ref())))
 }

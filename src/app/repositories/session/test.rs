@@ -13,7 +13,7 @@ mod tests {
     // Set fake Google Session to Cache
     #[actix_rt::test]
     async fn set_session() {
-        let (session_repository, test_data) = initialize();
+        let (session_repository, test_data) = initialize().await;
 
         let session_key = Session::get_session_key(&test_data.google_session.id);
         let result = session_repository
@@ -32,7 +32,7 @@ mod tests {
     // Get fake Google Session from Cache(we need before set fake session to Cache to be able to get it by session key)
     #[actix_rt::test]
     async fn get_sessions() {
-        let (session_repository, test_data) = initialize();
+        let (session_repository, test_data) = initialize().await;
 
         let session_key = Session::get_session_key(&test_data.google_session.id);
         let result = session_repository
@@ -63,7 +63,7 @@ mod tests {
 
     #[actix_rt::test]
     async fn remove_sessions() {
-        let (session_repository, test_data) = initialize();
+        let (session_repository, test_data) = initialize().await;
 
         let session_key = Session::get_session_key(&test_data.google_session.id);
         let result = session_repository
@@ -85,8 +85,8 @@ mod tests {
         }
     }
 
-    fn initialize() -> (SessionRepository, TestData) {
-        let redis_cache = RedisCacheService::new(CacheServiceType::Session)
+    async fn initialize() -> (SessionRepository, TestData) {
+        let redis_cache = RedisCacheService::new(CacheServiceType::Session).await
             .expect("Error to create Session Cache");
         let session_repository = SessionRepository::new(redis_cache);
 

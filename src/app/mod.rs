@@ -65,6 +65,7 @@ pub async fn run() -> std::io::Result<()> {
     };
 
     let session_cache_service = RedisCacheService::new(CacheServiceType::Session)
+        .await
         .expect("Unable to create CacheService for Session Middleware");
 
     HttpServer::new(move || {

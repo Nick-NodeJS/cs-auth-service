@@ -25,7 +25,7 @@ pub async fn auth_callback(
     // It's critical to get LoginCacheData before tokens getting by code!!!
     // this way it checks if state is valid
     let login_cache_data =
-        facebook_provider.get_login_cache_data_by_state(&callback_query_data.state)?;
+        facebook_provider.get_login_cache_data_by_state(&callback_query_data.state).await?;
 
     let tokens = facebook_provider
         .get_tokens(&callback_query_data.code)

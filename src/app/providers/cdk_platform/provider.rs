@@ -58,7 +58,8 @@ impl CdkPlatformAuthProvider {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
             if let Some(cache_data) = self
                 .cache_service
-                .get_value::<CallbackCacheData>(&email_cache_key)?
+                .get_value::<CallbackCacheData>(&email_cache_key)
+                .await?
             {
                 return Ok((cache_data.callback_url, "na".to_owned()));
             };
@@ -80,7 +81,7 @@ impl CdkPlatformAuthProvider {
             hash: None,
             callback_url: callback_url.to_string(),
         };
-        self.set_data_to_cache(code, &callback_cache_data)?;
+        self.set_data_to_cache(code, &callback_cache_data).await?;
 
         self.send_code(
             code.clone().as_ref(),
@@ -92,7 +93,7 @@ impl CdkPlatformAuthProvider {
 
         if let Some(email) = &forgot_password_query_data.email {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
-            self.set_data_to_cache(&email_cache_key, &callback_cache_data)?;
+            self.set_data_to_cache(&email_cache_key, &callback_cache_data).await?;
         }
 
         Ok((callback_url.to_string(), code.to_string()))
@@ -107,7 +108,8 @@ impl CdkPlatformAuthProvider {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
             if let Some(cache_data) = self
                 .cache_service
-                .get_value::<CallbackCacheData>(&email_cache_key)?
+                .get_value::<CallbackCacheData>(&email_cache_key)
+                .await?
             {
                 return Ok((cache_data.callback_url, "na".to_owned()));
             };
@@ -137,7 +139,7 @@ impl CdkPlatformAuthProvider {
             callback_url: auth_url.to_string(),
         };
 
-        self.set_data_to_cache(code, &callback_cache_data)?;
+        self.set_data_to_cache(code, &callback_cache_data).await?;
 
         self.send_code(
             code.clone().as_ref(),
@@ -149,18 +151,19 @@ impl CdkPlatformAuthProvider {
 
         if let Some(email) = &register_query_data.email {
             let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
-            self.set_data_to_cache(&email_cache_key, &callback_cache_data)?;
+            self.set_data_to_cache(&email_cache_key, &callback_cache_data).await?;
         }
 
         Ok((auth_url.to_string(), code.to_string()))
     }
 
-    pub fn set_data_to_cache<T>(&self, key: &str, data: &T) -> Result<(), ProviderError>
+    pub async fn set_data_to_cache<T>(&self, key: &str, data: &T) -> Result<(), ProviderError>
     where
-        T: Serialize,
+        T: Serialize + Sync,
     {
         self.cache_service
-            .set_value_with_ttl(key, data, self.config.cache_state_ttl_sec)?;
+            .set_value_with_ttl(key, data, self.config.cache_state_ttl_sec)
+            .await?;
         Ok(())
     }
 
@@ -192,15 +195,15 @@ impl CdkPlatformAuthProvider {
         Ok(())
     }
 
-    pub fn get_cache_data_by_code<T>(&self, code: &str) -> Result<T, ProviderError>
+    pub async fn get_cache_data_by_code<T>(&self, code: &str) -> Result<T, ProviderError>
     where
         T: FromRedisValue + std::fmt::Debug,
     {
-        let data = self.cache_service.get_value::<T>(code)?;
+        let data = self.cache_service.get_value::<T>(code).await?;
         log::debug!("{:?}", &data);
         if let Some(register_data) = data {
             // delete cache register data to avoid using it again
-            self.cache_service.delete_values(vec![code.to_string()])?;
+            self.cache_service.delete_values(vec![code.to_string()]).await?;
             return Ok(register_data);
         }
         Err(ProviderError::CallbackStateCacheError)

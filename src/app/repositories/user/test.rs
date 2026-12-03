@@ -94,7 +94,7 @@ mod tests {
             .expect("Error to create Storage");
 
         // User Cache service
-        let user_cache_service = RedisCacheService::new(CacheServiceType::User)
+        let user_cache_service = RedisCacheService::new(CacheServiceType::User).await
             .expect("Error to create User Cache Service");
 
         (

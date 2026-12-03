@@ -22,7 +22,7 @@ pub async fn auth_callback(
     let callback_query_data = parse_callback_query_string(req.query_string())?;
 
     let login_cache_data =
-        google_provider.get_login_cache_data_by_state(&callback_query_data.state)?;
+        google_provider.get_login_cache_data_by_state(&callback_query_data.state).await?;
     // process code and state to get tokens
     let tokens = google_provider
         .get_tokens(

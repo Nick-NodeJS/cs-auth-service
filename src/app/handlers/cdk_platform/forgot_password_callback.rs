@@ -28,7 +28,7 @@ pub async fn forgot_password_callback(
     log::debug!("{:?}", &callback_query_data.code);
     // Check if state the same it sent on login step
     let forgot_password_cache_data =
-        cdk_platform_auth_provider.get_cache_data_by_code::<CallbackCacheData>(&callback_query_data.code)?;
+        cdk_platform_auth_provider.get_cache_data_by_code::<CallbackCacheData>(&callback_query_data.code).await?;
 
     CdkPlatformAuthProvider::validate_callback_state(
         &forgot_password_cache_data.pkce_code_verifier,

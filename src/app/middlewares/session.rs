@@ -88,7 +88,7 @@ where
                 SessionService::get_cookie_session_id(&configuration.cookie_config, &req)
             {
                 log::debug!("Session Key: {}", session_key);
-                session = match storage.as_ref().load(&session_key) {
+                session = match storage.as_ref().load(&session_key).await {
                     Ok(try_session) => match try_session {
                         Some(s) => s,
                         None => {
@@ -142,6 +142,7 @@ where
                 if let Err(err) = storage
                     .as_ref()
                     .set(&session, configuration.session_ttl_sec)
+                    .await
                 {
                     log::error!(
                         "Error to set session in Session Storage on Session Middleware: {:?}",
