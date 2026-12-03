@@ -41,10 +41,10 @@ impl error::ResponseError for AppError {
                 | ProviderError::CdkPlatformAuthProviderError(
                     CdkPlatformAuthProviderError::BadLoginQueryData,
                 ) => StatusCode::BAD_REQUEST,
-                ProviderError::JWTDecodingError | ProviderError::BadTokenStructure => {
+                ProviderError::JWTDecodingError(_) | ProviderError::BadTokenStructure => {
                     StatusCode::UNAUTHORIZED
                 }
-                ProviderError::SendRequestError
+                ProviderError::SendRequestError(_)
                 | ProviderError::OAuth2RequestTokenError
                 | ProviderError::TokenDataResponseError
                 | ProviderError::GoogleProviderError(_)
@@ -55,12 +55,10 @@ impl error::ResponseError for AppError {
             AppError::CacheServiceError(_) | AppError::StorageServiceError(_) => {
                 StatusCode::SERVICE_UNAVAILABLE
             }
-            AppError::UserServiceError(err) => match err {
-                UserServiceError::CacheServiceError | UserServiceError::StorageServiceError => {
-                    StatusCode::SERVICE_UNAVAILABLE
-                }
-                _ => StatusCode::INTERNAL_SERVER_ERROR,
-            },
+            AppError::UserServiceError(err) if err.is_unavailable() => {
+                StatusCode::SERVICE_UNAVAILABLE
+            }
+            AppError::UserServiceError(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 
@@ -102,11 +100,11 @@ mod tests {
         let cases = [
             (AppError::from(ProviderError::CodeParamError), StatusCode::BAD_REQUEST),
             (AppError::from(ProviderError::CallbackStateCacheError), StatusCode::BAD_REQUEST),
-            (AppError::from(ProviderError::JWTDecodingError), StatusCode::UNAUTHORIZED),
-            (AppError::from(ProviderError::SendRequestError), StatusCode::BAD_GATEWAY),
+            (AppError::from(ProviderError::JWTDecodingError(jsonwebtoken::errors::ErrorKind::InvalidToken.into())), StatusCode::UNAUTHORIZED),
+            (AppError::from(ProviderError::SendRequestError(awc::error::SendRequestError::Timeout)), StatusCode::BAD_GATEWAY),
             (AppError::from(ValidationError::new("bad")), StatusCode::BAD_REQUEST),
-            (AppError::from(UserServiceError::StorageServiceError), StatusCode::SERVICE_UNAVAILABLE),
-            (AppError::from(ProviderError::Error), StatusCode::INTERNAL_SERVER_ERROR),
+            (AppError::from(CacheServiceError::SerdeJsonError(serde_json::from_str::<u8>("x").unwrap_err())), StatusCode::SERVICE_UNAVAILABLE),
+            (AppError::from(ProviderError::Error(String::new())), StatusCode::INTERNAL_SERVER_ERROR),
         ];
         for (err, status) in cases {
             assert_eq!(err.status_code(), status, "{:?}", err);
@@ -115,10 +113,10 @@ mod tests {
 
     #[actix_rt::test]
     async fn hides_server_error_details() {
-        let body = to_bytes(AppError::from(UserServiceError::StorageServiceError).error_response().into_body())
+        let body = to_bytes(AppError::from(CacheServiceError::SerdeJsonError(serde_json::from_str::<u8>("x").unwrap_err())).error_response().into_body())
             .await
             .unwrap();
         let text = String::from_utf8_lossy(&body);
-        assert!(!text.contains("StorageService"), "{}", text);
+        assert!(!text.contains("SerdeJson"), "{}", text);
     }
 }

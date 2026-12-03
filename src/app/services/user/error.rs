@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 use crate::app::{
-    repositories::user::error::UserRepositoryError,
+    repositories::{session::error::SessionRepositoryError, user::error::UserRepositoryError},
     services::{
         cache::error::CacheServiceError, session::error::SessionServiceError,
         storage::error::StorageServiceError,
@@ -11,42 +11,28 @@ use crate::app::{
 #[derive(Debug, Error)]
 pub enum UserServiceError {
     #[error("UserRepository error")]
-    UserRepositoryError,
+    UserRepositoryError(#[from] UserRepositoryError),
 
     #[error("SessionService error")]
-    SessionServiceError,
+    SessionServiceError(#[from] SessionServiceError),
 
     #[error("CacheService error")]
-    CacheServiceError,
+    CacheServiceError(#[from] CacheServiceError),
 
     #[error("StorageService error")]
-    StorageServiceError,
+    StorageServiceError(#[from] StorageServiceError),
 }
 
-impl From<UserRepositoryError> for UserServiceError {
-    fn from(err: UserRepositoryError) -> Self {
-        log::debug!("UserRepositoryError: {:?}", err);
-        return UserServiceError::UserRepositoryError;
-    }
-}
-
-impl From<SessionServiceError> for UserServiceError {
-    fn from(err: SessionServiceError) -> Self {
-        log::debug!("SessionServiceError: {:?}", err);
-        return UserServiceError::SessionServiceError;
-    }
-}
-
-impl From<CacheServiceError> for UserServiceError {
-    fn from(err: CacheServiceError) -> Self {
-        log::debug!("CacheServiceError: {:?}", err);
-        return UserServiceError::CacheServiceError;
-    }
-}
-
-impl From<StorageServiceError> for UserServiceError {
-    fn from(err: StorageServiceError) -> Self {
-        log::debug!("StorageServiceError: {:?}", err);
-        return UserServiceError::StorageServiceError;
+impl UserServiceError {
+    /// true when a backing store (MongoDB or Redis) is not reachable or failed
+    pub fn is_unavailable(&self) -> bool {
+        match self {
+            Self::UserRepositoryError(err) => err.is_unavailable(),
+            Self::SessionServiceError(SessionServiceError::SessionRepositoryError(
+                SessionRepositoryError::CacheServiceError(_),
+            )) => true,
+            Self::CacheServiceError(_) | Self::StorageServiceError(_) => true,
+            _ => false,
+        }
     }
 }

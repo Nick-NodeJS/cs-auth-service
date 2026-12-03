@@ -28,16 +28,16 @@ pub enum ProviderError {
     CacheServiceError(#[from] CacheServiceError),
 
     #[error("JWT decoding error")]
-    JWTDecodingError,
+    JWTDecodingError(#[from] JWTError),
 
     #[error("Send request error")]
-    SendRequestError,
+    SendRequestError(#[from] SendRequestError),
 
     #[error("Json payload error")]
-    JsonPayloadError,
+    JsonPayloadError(#[from] JsonPayloadError),
 
     #[error("Error")]
-    Error,
+    Error(String),
 
     #[error("No callback state in cache error")]
     CallbackStateCacheError,
@@ -58,55 +58,33 @@ pub enum ProviderError {
     StateParamError,
 
     #[error("Error to parse Url string")]
-    UrlParseError,
+    UrlParseError(#[from] oauth2::url::ParseError),
 
     #[error("Serde json error")]
-    SerdeJsonError,
+    SerdeJsonError(#[from] serde_json::Error),
 
     #[error("FromUtf8Error")]
-    FromUtf8Error,
+    FromUtf8Error(#[from] FromUtf8Error),
 
     #[error("Wrong token, unable to get header error")]
     BadTokenStructure,
 
     #[error("Base64 decode error")]
-    Base64DecodeError,
+    Base64DecodeError(#[from] base64::DecodeError),
 
     #[error("HeaderToStr error")]
-    HeaderToStrError,
+    HeaderToStrError(#[from] actix_web::http::header::ToStrError),
 
     #[error("chrono::Parse error")]
-    ChronoParseError,
+    ChronoParseError(#[from] chrono::ParseError),
 
     #[error("InvalidHeaderValue error")]
-    InvalidHeaderValue,
-}
-
-impl From<JWTError> for ProviderError {
-    fn from(err: JWTError) -> Self {
-        log::debug!("JWTDecodingError: {:?}", err);
-        return ProviderError::JWTDecodingError;
-    }
-}
-
-impl From<SendRequestError> for ProviderError {
-    fn from(err: SendRequestError) -> Self {
-        log::debug!("SendRequestError: {:?}", err);
-        return ProviderError::SendRequestError;
-    }
-}
-
-impl From<JsonPayloadError> for ProviderError {
-    fn from(err: JsonPayloadError) -> Self {
-        log::debug!("JsonPayloadError: {:?}", err);
-        return ProviderError::JsonPayloadError;
-    }
+    InvalidHeaderValue(#[from] InvalidHeaderValue),
 }
 
 impl From<String> for ProviderError {
     fn from(err: String) -> Self {
-        log::debug!("Error: {}", err);
-        return ProviderError::Error;
+        ProviderError::Error(err)
     }
 }
 
@@ -116,56 +94,7 @@ where
     P: oauth2::ErrorResponse,
 {
     fn from(err: RequestTokenError<T, P>) -> Self {
-        log::debug!("OAuth2 request token error: {:?}", err);
-        return ProviderError::OAuth2RequestTokenError;
-    }
-}
-
-impl From<oauth2::url::ParseError> for ProviderError {
-    fn from(err: oauth2::url::ParseError) -> Self {
-        log::debug!("oauth2::url::ParseError: {}", err);
-        return ProviderError::UrlParseError;
-    }
-}
-
-impl From<serde_json::Error> for ProviderError {
-    fn from(err: serde_json::Error) -> Self {
-        log::debug!("serde_json::Error: {}", err);
-        return ProviderError::SerdeJsonError;
-    }
-}
-
-impl From<FromUtf8Error> for ProviderError {
-    fn from(err: FromUtf8Error) -> Self {
-        log::debug!("FromUtf8Error: {}", err);
-        return ProviderError::FromUtf8Error;
-    }
-}
-
-impl From<base64::DecodeError> for ProviderError {
-    fn from(err: base64::DecodeError) -> Self {
-        log::debug!("base64::DecodeError: {}", err);
-        return ProviderError::Base64DecodeError;
-    }
-}
-
-impl From<actix_web::http::header::ToStrError> for ProviderError {
-    fn from(err: actix_web::http::header::ToStrError) -> Self {
-        log::debug!("actix_web::http::header::ToStrError: {}", err);
-        return ProviderError::HeaderToStrError;
-    }
-}
-
-impl From<chrono::ParseError> for ProviderError {
-    fn from(err: chrono::ParseError) -> Self {
-        log::debug!("chrono::ParseError: {}", err);
-        return ProviderError::ChronoParseError;
-    }
-}
-
-impl From<InvalidHeaderValue> for ProviderError {
-    fn from(err: InvalidHeaderValue) -> Self {
-        log::debug!("InvalidHeaderValue: {}", err);
-        return ProviderError::InvalidHeaderValue;
+        log::warn!("OAuth2 request token error: {:?}", err);
+        ProviderError::OAuth2RequestTokenError
     }
 }
