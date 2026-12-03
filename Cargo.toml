@@ -42,6 +42,7 @@ argon2 = "0.5.2"
 actix-web-validator = "5.0.1"
 # TODO: update to last version
 validator = { version = "0.16.1", features = ["derive", "phone"] }
+async-trait = "0.1"
 
 # [[test]]
 # name = "test"

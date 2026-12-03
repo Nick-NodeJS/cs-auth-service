@@ -1,3 +1,4 @@
+use async_trait::async_trait;
 use aws_config::meta::region::RegionProviderChain;
 use aws_config::BehaviorVersion;
 use aws_sdk_ses::config::Credentials;
@@ -6,7 +7,7 @@ use aws_sdk_sesv2::{config::Region, Client, Error};
 
 use crate::app::{providers::error::ProviderError, services::common::AsyncFn};
 
-use super::common::{EMAIL, MOBILE};
+use super::common::{Notifier, EMAIL, MOBILE};
 
 //TODO: integrates with 3rd party to send registration emails and phone messages
 pub struct NotificationProvider {
@@ -37,8 +38,11 @@ impl NotificationProvider {
             aws_region: aws_region.to_owned(),
         }
     }
+}
 
-    pub async fn send_email(&self, message: &str, email: EMAIL) -> Result<(), ProviderError> {
+#[async_trait]
+impl Notifier for NotificationProvider {
+    async fn send_email(&self, message: &str, email: EMAIL) -> Result<(), ProviderError> {
         log::debug!("Sending message {} to email {}", message, email);
 
         let region_provider =
@@ -74,7 +78,7 @@ impl NotificationProvider {
         Ok(())
     }
 
-    pub fn send_mobile(&self, message: &str, mobile: MOBILE) -> Result<(), ProviderError> {
+    async fn send_mobile(&self, message: &str, mobile: MOBILE) -> Result<(), ProviderError> {
         //TODO: implement SMS providers
         log::debug!("Sending message {} to mobile {}", message, mobile);
         Ok(())

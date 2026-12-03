@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use base64::Engine;
 use chrono::{Duration, Utc};
 use oauth2::PkceCodeChallenge;
@@ -11,7 +13,7 @@ use crate::{
             session::Session, session_tokens::SessionTokens, token::Token,
             user_profile::CdkPlatformProfile,
         },
-        providers::{error::ProviderError, notification::provider::NotificationProvider},
+        providers::{error::ProviderError, notification::common::Notifier},
         services::cache::service::RedisCacheService,
         shared::jwt::encode_claims,
     },
@@ -29,14 +31,14 @@ use super::{
 pub struct CdkPlatformAuthProvider {
     cache_service: RedisCacheService,
     config: AppConfig,
-    notification_provider: NotificationProvider,
+    notification_provider: Arc<dyn Notifier>,
 }
 
 impl CdkPlatformAuthProvider {
     pub fn new(
         config: AppConfig,
         cache_service: RedisCacheService,
-        notification_provider: NotificationProvider,
+        notification_provider: Arc<dyn Notifier>,
     ) -> Self {
         CdkPlatformAuthProvider {
             cache_service,
@@ -190,7 +192,7 @@ impl CdkPlatformAuthProvider {
                         CdkPlatformAuthProviderError::BadLoginQueryData,
                     ))?;
             //TODO: implement auth message to send not only code
-            self.notification_provider.send_mobile(code, mobile)?;
+            self.notification_provider.send_mobile(code, mobile).await?;
         }
         Ok(())
     }

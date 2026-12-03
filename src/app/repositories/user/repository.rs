@@ -1,3 +1,4 @@
+use async_trait::async_trait;
 use bson::oid::ObjectId;
 use bson::Document;
 use chrono::Utc;
@@ -17,6 +18,69 @@ pub struct UserRepository {
     collection: String,
     cache: RedisCacheService,
     storage: StorageService,
+}
+
+/// User persistence used by services; MongoDB + Redis cache in production, in-memory in tests
+#[async_trait]
+pub trait UserStore: std::fmt::Debug + Send + Sync {
+    async fn find_user_by_id(&self, user_id: &ObjectId) -> Result<Option<User>, UserRepositoryError>;
+    async fn find_user_by_email(&self, email: &str) -> Result<Option<User>, UserRepositoryError>;
+    async fn find_user_by_phone(&self, phone: &str) -> Result<Option<User>, UserRepositoryError>;
+    async fn find_user_by_profile(
+        &self,
+        profile: UserProfile,
+    ) -> Result<Option<User>, UserRepositoryError>;
+    async fn insert_user(&self, user: &User) -> Result<(), UserRepositoryError>;
+    async fn delete_by_id(&self, user_id: &ObjectId) -> Result<(), UserRepositoryError>;
+    async fn update_user_with_profile(
+        &self,
+        user_id: &ObjectId,
+        user_profile: UserProfile,
+    ) -> Result<User, UserRepositoryError>;
+    async fn update_user_with_hash(
+        &self,
+        user_id: &ObjectId,
+        hash: String,
+    ) -> Result<User, UserRepositoryError>;
+}
+
+#[async_trait]
+impl UserStore for UserRepository {
+    async fn find_user_by_id(&self, user_id: &ObjectId) -> Result<Option<User>, UserRepositoryError> {
+        UserRepository::find_user_by_id(self, user_id).await
+    }
+    async fn find_user_by_email(&self, email: &str) -> Result<Option<User>, UserRepositoryError> {
+        UserRepository::find_user_by_email(self, email).await
+    }
+    async fn find_user_by_phone(&self, phone: &str) -> Result<Option<User>, UserRepositoryError> {
+        UserRepository::find_user_by_phone(self, phone).await
+    }
+    async fn find_user_by_profile(
+        &self,
+        profile: UserProfile,
+    ) -> Result<Option<User>, UserRepositoryError> {
+        UserRepository::find_user_by_profile(self, profile).await
+    }
+    async fn insert_user(&self, user: &User) -> Result<(), UserRepositoryError> {
+        UserRepository::insert_user(self, user).await
+    }
+    async fn delete_by_id(&self, user_id: &ObjectId) -> Result<(), UserRepositoryError> {
+        UserRepository::delete_by_id(self, user_id).await
+    }
+    async fn update_user_with_profile(
+        &self,
+        user_id: &ObjectId,
+        user_profile: UserProfile,
+    ) -> Result<User, UserRepositoryError> {
+        UserRepository::update_user_with_profile(self, user_id, user_profile).await
+    }
+    async fn update_user_with_hash(
+        &self,
+        user_id: &ObjectId,
+        hash: String,
+    ) -> Result<User, UserRepositoryError> {
+        UserRepository::update_user_with_hash(self, user_id, hash).await
+    }
 }
 
 //#[allow(unused)]

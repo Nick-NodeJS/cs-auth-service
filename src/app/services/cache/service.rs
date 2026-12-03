@@ -1,22 +1,21 @@
 use std::collections::HashMap;
-
-use anyhow::Result;
+use std::sync::Arc;
 
 use redis::aio::ConnectionManager;
-use redis::{AsyncCommands, Client, Cmd};
-use redis::{FromRedisValue, ToRedisArgs};
+use redis::{Client, FromRedisValue, ToRedisArgs, Value as RedisValue};
 use serde::Serialize;
 
 use crate::app::models::session::Session;
 use crate::app::services::traits::session_storage::SessionStorage;
 use crate::config::redis_config::RedisConfig;
 
+use super::backend::{CacheBackend, MemoryBackend, RedisBackend};
 use super::common::CacheServiceType;
 use super::error::CacheServiceError;
 
 #[derive(Clone)]
 pub struct RedisCacheService {
-    manager: ConnectionManager,
+    backend: Arc<dyn CacheBackend>,
 }
 
 impl std::fmt::Debug for RedisCacheService {
@@ -37,11 +36,20 @@ impl RedisCacheService {
         };
         let client = Client::open(redis_config.get_redis_url(database))?;
         let manager = ConnectionManager::new(client).await?;
-        Ok(RedisCacheService { manager })
+        Ok(Self::with_backend(Arc::new(RedisBackend::new(manager))))
     }
 
-    fn connection(&self) -> ConnectionManager {
-        self.manager.clone()
+    pub fn with_backend(backend: Arc<dyn CacheBackend>) -> Self {
+        RedisCacheService { backend }
+    }
+
+    /// Cache which keeps data in memory, for tests
+    pub fn in_memory() -> Self {
+        Self::with_backend(Arc::new(MemoryBackend::new()))
+    }
+
+    fn decode<T: FromRedisValue>(bytes: Vec<u8>) -> Result<T, CacheServiceError> {
+        Ok(T::from_redis_value(&RedisValue::Data(bytes))?)
     }
 
     pub fn struct_to_cache_string<T: Serialize>(data: &T) -> Result<String, serde_json::Error> {
@@ -49,29 +57,18 @@ impl RedisCacheService {
     }
 
     pub async fn set(&self, key: &str, items: (&str, String)) -> Result<(), CacheServiceError> {
-        let mut connection = self.connection();
-        let _: () = connection.hset(key, items.0, items.1).await?;
-        Ok(())
+        self.backend.hset(key, items.0, items.1).await
     }
 
     pub async fn get_all_set_values(
         &self,
         key: &str,
     ) -> Result<HashMap<String, String>, CacheServiceError> {
-        let mut connection = self.connection();
-        let result: HashMap<String, String> = connection.hgetall(key).await?;
-        Ok(result)
+        self.backend.hgetall(key).await
     }
 
     pub async fn delete_values(&self, keys: Vec<String>) -> Result<(), CacheServiceError> {
-        let mut connection = self.connection();
-        let mut cmd = Cmd::new();
-        cmd.arg("DEL");
-        for key in keys {
-            cmd.arg(&key);
-        }
-        cmd.query_async::<_, ()>(&mut connection).await?;
-        Ok(())
+        self.backend.del(&keys).await
     }
 
     pub async fn delete_set_values(
@@ -79,32 +76,29 @@ impl RedisCacheService {
         hset_key: &str,
         keys: Vec<String>,
     ) -> Result<(), CacheServiceError> {
-        let mut connection = self.connection();
-        let mut cmd = Cmd::new();
-        cmd.arg("HDEL").arg(hset_key);
-        for key in keys {
-            cmd.arg(&key);
-        }
-        cmd.query_async::<_, ()>(&mut connection).await?;
-        Ok(())
+        self.backend.hdel(hset_key, &keys).await
     }
 
     pub async fn get_value<T>(&self, key: &str) -> Result<Option<T>, CacheServiceError>
     where
         T: FromRedisValue,
     {
-        let mut connection = self.connection();
-        let value: Option<T> = connection.get(key).await?;
-        Ok(value)
+        self.backend.get(key).await?.map(Self::decode).transpose()
     }
 
-    pub async fn get_values<T>(&self, keys: Vec<String>) -> Result<Vec<Option<T>>, CacheServiceError>
+    pub async fn get_values<T>(
+        &self,
+        keys: Vec<String>,
+    ) -> Result<Vec<Option<T>>, CacheServiceError>
     where
         T: FromRedisValue,
     {
-        let mut connection = self.connection();
-        let values: Vec<Option<T>> = connection.mget(keys).await?;
-        Ok(values)
+        self.backend
+            .mget(&keys)
+            .await?
+            .into_iter()
+            .map(|v| v.map(Self::decode).transpose())
+            .collect()
     }
 
     // means that data argument impl its own ToRedisArgs logic
@@ -117,9 +111,8 @@ impl RedisCacheService {
     where
         T: ToRedisArgs + Send + Sync,
     {
-        let mut connection = self.connection();
-        let _: () = connection.set_ex(key, data, seconds).await?;
-        Ok(())
+        let value = data.to_redis_args().into_iter().next().unwrap_or_default();
+        self.backend.set_ex(key, value, seconds).await
     }
 
     pub async fn set_value_with_ttl<T>(
@@ -131,10 +124,8 @@ impl RedisCacheService {
     where
         T: Serialize + Sync,
     {
-        let mut connection = self.connection();
-        let value = serde_json::to_string::<T>(data)?;
-        let _: () = connection.set_ex(key, value, seconds).await?;
-        Ok(())
+        let value = serde_json::to_vec(data)?;
+        self.backend.set_ex(key, value, seconds).await
     }
 }
 

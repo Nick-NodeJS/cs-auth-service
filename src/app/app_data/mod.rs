@@ -2,18 +2,21 @@ use std::sync::Arc;
 
 use crate::config::{
     app_config::AppConfig, facebook_config::FacebookConfig, google_config::GoogleConfig,
-    user_config::UserConfig,
+    session_config::SessionConfig, user_config::UserConfig,
 };
 
 use super::{
     app_error::AppError,
     providers::{
         cdk_platform::provider::CdkPlatformAuthProvider, facebook::provider::FacebookProvider,
-        google::provider::GoogleProvider, notification::provider::NotificationProvider,
+        google::provider::GoogleProvider,
+        notification::{common::Notifier, provider::NotificationProvider},
     },
+    repositories::user::repository::UserRepository,
     services::{
         cache::{common::CacheServiceType, service::RedisCacheService},
         common::async_http_request,
+        session::service::SessionService,
         storage::service::StorageService,
         user::service::UserService,
     },
@@ -71,13 +74,13 @@ impl AppData {
         let cdk_platform_auth_cache_service =
             RedisCacheService::new(CacheServiceType::CdkPlatform).await?;
 
-        let notification_provider = NotificationProvider::new(
+        let notification_provider: Arc<dyn Notifier> = Arc::new(NotificationProvider::new(
             Box::new(async_http_request),
             &app_config.aws_from_address,
             &app_config.aws_access_key_id,
             &app_config.aws_secret_access_key,
             &app_config.aws_region,
-        );
+        ));
 
         let cdk_platform_auth_provider = CdkPlatformAuthProvider::new(
             app_config,
@@ -87,13 +90,9 @@ impl AppData {
 
         let user_config = UserConfig::new();
 
-        let user_service = UserService::new(
-            user_config,
-            storage_service,
-            user_cache_service,
-            session_cache_service,
-        )
-        .await?;
+        let user_repository = UserRepository::new(user_cache_service, user_config, storage_service);
+        let session_service = SessionService::new(SessionConfig::new(), session_cache_service);
+        let user_service = UserService::new(Arc::new(user_repository), session_service);
 
         let app_data = AppData {
             cdk_platform_auth_provider: Arc::new(cdk_platform_auth_provider),

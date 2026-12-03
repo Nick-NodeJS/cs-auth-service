@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use actix_web::dev::ResponseHead;
 use bson::oid::ObjectId;
 
@@ -11,13 +13,9 @@ use crate::{
             user_profile::UserProfile,
         },
         providers::cdk_platform::common::Credentials,
-        repositories::user::repository::UserRepository,
-        services::{
-            cache::service::RedisCacheService, session::service::SessionService,
-            storage::service::StorageService,
-        },
+        repositories::user::repository::UserStore,
+        services::session::service::SessionService,
     },
-    config::{session_config::SessionConfig, user_config::UserConfig},
 };
 
 use super::error::UserServiceError;
@@ -25,23 +23,15 @@ use super::error::UserServiceError;
 #[derive(Debug)]
 pub struct UserService {
     session_service: SessionService,
-    user_repository: UserRepository,
+    user_repository: Arc<dyn UserStore>,
 }
 
 impl UserService {
-    pub async fn new(
-        config: UserConfig,
-        storage_service: StorageService,
-        user_cache_service: RedisCacheService,
-        session_cache_service: RedisCacheService,
-    ) -> Result<Self, UserServiceError> {
-        let user_repository = UserRepository::new(user_cache_service, config, storage_service);
-        let session_config = SessionConfig::new();
-        let session_service = SessionService::new(session_config, session_cache_service);
-        Ok(UserService {
+    pub fn new(user_repository: Arc<dyn UserStore>, session_service: SessionService) -> Self {
+        UserService {
             session_service,
             user_repository,
-        })
+        }
     }
 
     pub async fn get_user_session_by_profile(
