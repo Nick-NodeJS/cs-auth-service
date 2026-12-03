@@ -28,6 +28,11 @@ use super::{
     error::CdkPlatformAuthProviderError,
 };
 
+/// Cache key of a pending request for the email; flows must not share it
+fn email_cache_key(flow: &str, email: &str) -> String {
+    format!("{}::{}", flow, base64::prelude::BASE64_STANDARD.encode(email))
+}
+
 pub struct CdkPlatformAuthProvider {
     cache_service: RedisCacheService,
     config: AppConfig,
@@ -57,7 +62,7 @@ impl CdkPlatformAuthProvider {
         session: Session,
     ) -> Result<(String, String), ProviderError> {
         if let Some(email) = &forgot_password_query_data.email {
-            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            let email_cache_key = email_cache_key("forgot-password", email);
             if let Some(cache_data) = self
                 .cache_service
                 .get_value::<CallbackCacheData>(&email_cache_key)
@@ -94,7 +99,7 @@ impl CdkPlatformAuthProvider {
         .await?;
 
         if let Some(email) = &forgot_password_query_data.email {
-            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            let email_cache_key = email_cache_key("forgot-password", email);
             self.set_data_to_cache(&email_cache_key, &callback_cache_data).await?;
         }
 
@@ -107,7 +112,7 @@ impl CdkPlatformAuthProvider {
         session: Session,
     ) -> Result<(String, String), ProviderError> {
         if let Some(email) = &register_query_data.email {
-            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            let email_cache_key = email_cache_key("register", email);
             if let Some(cache_data) = self
                 .cache_service
                 .get_value::<CallbackCacheData>(&email_cache_key)
@@ -152,7 +157,7 @@ impl CdkPlatformAuthProvider {
         .await?;
 
         if let Some(email) = &register_query_data.email {
-            let email_cache_key = base64::prelude::BASE64_STANDARD.encode(email);
+            let email_cache_key = email_cache_key("register", email);
             self.set_data_to_cache(&email_cache_key, &callback_cache_data).await?;
         }
 
