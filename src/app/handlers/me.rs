@@ -10,6 +10,6 @@ pub async fn me(app_data: web::Data<AppData>, session: Session) -> Result<HttpRe
     let user_service = &app_data.user_service;
     match user_service.get_user_by_id(&session.user_id).await? {
         None => Ok(HttpResponse::BadRequest().json(error_as_json(NO_USER_FOUND))),
-        Some(user) => Ok(HttpResponse::Ok().json(user.to_json()?)),
+        Some(user) => Ok(HttpResponse::Ok().json(user.to_json())),
     }
 }

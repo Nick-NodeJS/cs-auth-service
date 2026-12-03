@@ -1,5 +1,3 @@
-use std::error::Error;
-
 use bson::doc;
 use chrono::{DateTime, Utc};
 use mongodb::bson::oid::ObjectId;
@@ -76,7 +74,7 @@ impl User {
             "updated_at": self.updated_at.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
         })
     }
-    pub fn to_json(&self) -> Result<Value, Box<dyn Error>> {
+    pub fn to_json(&self) -> Value {
         let mut user_json = self.to_json_with_hash();
         user_json["id"] = serde_json::Value::String(self.id.to_string());
         user_json["cdk_platform"] = match self.cdk_platform.clone() {
@@ -88,7 +86,7 @@ impl User {
                 cdk_platform_profile_json
             }
         };
-        Ok(user_json)
+        user_json
     }
 
     pub fn get_user_cache_key(user_id: &str) -> String {
