@@ -5,6 +5,10 @@ edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[features]
+# integration tests which need live Redis, MongoDB and .env: `cargo e2e`
+e2e = []
+
 [dependencies]
 actix-cors = "0.7.0"
 aws-config = "1.5.9"

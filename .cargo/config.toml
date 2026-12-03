@@ -1,0 +1,3 @@
+[alias]
+# integration tests against live Redis/MongoDB (see env.example)
+e2e = "test --features e2e"
