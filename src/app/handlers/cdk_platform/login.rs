@@ -22,7 +22,7 @@ pub async fn login(
     login_query_data.validate()?;
     // Find user by login data
     //TODO: with CdkPlatform profile only
-    let mut user_service = app_data.user_service.lock()?;
+    let user_service = &app_data.user_service;
     if let Some(user) = user_service
         .find_user_by_credentials(&login_query_data.to_credentials())
         .await?
@@ -31,8 +31,7 @@ pub async fn login(
         if let Some(cdk_platform_profile) = user.cdk_platform {
             return match verify_password(&login_query_data.password, &cdk_platform_profile.hash) {
                 Ok(_) => {
-                    let cdk_platform_auth_provider =
-                        app_data.cdk_platform_auth_provider.lock()?;
+                    let cdk_platform_auth_provider = &app_data.cdk_platform_auth_provider;
                     let tokens =
                         cdk_platform_auth_provider.get_tokens(&cdk_platform_profile)?;
                     let new_session = user_service

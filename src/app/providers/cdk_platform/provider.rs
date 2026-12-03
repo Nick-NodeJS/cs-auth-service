@@ -50,7 +50,7 @@ impl CdkPlatformAuthProvider {
     }
 
     pub async fn get_forgot_password_callback_url(
-        &mut self,
+        &self,
         forgot_password_query_data: &ForgotPasswordQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
@@ -99,7 +99,7 @@ impl CdkPlatformAuthProvider {
     }
 
     pub async fn get_callback_url(
-        &mut self,
+        &self,
         register_query_data: &RegisterQueryData,
         session: Session,
     ) -> Result<(String, String), ProviderError> {
@@ -155,7 +155,7 @@ impl CdkPlatformAuthProvider {
         Ok((auth_url.to_string(), code.to_string()))
     }
 
-    pub fn set_data_to_cache<T>(&mut self, key: &str, data: &T) -> Result<(), ProviderError>
+    pub fn set_data_to_cache<T>(&self, key: &str, data: &T) -> Result<(), ProviderError>
     where
         T: Serialize,
     {
@@ -165,7 +165,7 @@ impl CdkPlatformAuthProvider {
     }
 
     pub async fn send_code(
-        &mut self,
+        &self,
         code: &str,
         state: &str,
         data: &Credentials,
@@ -192,7 +192,7 @@ impl CdkPlatformAuthProvider {
         Ok(())
     }
 
-    pub fn get_cache_data_by_code<T>(&mut self, code: &str) -> Result<T, ProviderError>
+    pub fn get_cache_data_by_code<T>(&self, code: &str) -> Result<T, ProviderError>
     where
         T: FromRedisValue + std::fmt::Debug,
     {

@@ -19,8 +19,8 @@ pub async fn auth_callback(
 ) -> Result<HttpResponse, AppError> {
     let callback_query_data = parse_callback_query_string(req.query_string())?;
 
-    let mut user_service = app_data.user_service.lock()?;
-    let mut facebook_provider = app_data.facebook_provider.lock()?;
+    let user_service = &app_data.user_service;
+    let facebook_provider = &app_data.facebook_provider;
 
     // It's critical to get LoginCacheData before tokens getting by code!!!
     // this way it checks if state is valid

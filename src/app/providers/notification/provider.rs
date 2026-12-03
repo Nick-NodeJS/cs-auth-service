@@ -38,7 +38,7 @@ impl NotificationProvider {
         }
     }
 
-    pub async fn send_email(&mut self, message: &str, email: EMAIL) -> Result<(), ProviderError> {
+    pub async fn send_email(&self, message: &str, email: EMAIL) -> Result<(), ProviderError> {
         log::debug!("Sending message {} to email {}", message, email);
 
         let region_provider =
@@ -74,7 +74,7 @@ impl NotificationProvider {
         Ok(())
     }
 
-    pub fn send_mobile(&mut self, message: &str, mobile: MOBILE) -> Result<(), ProviderError> {
+    pub fn send_mobile(&self, message: &str, mobile: MOBILE) -> Result<(), ProviderError> {
         //TODO: implement SMS providers
         log::debug!("Sending message {} to mobile {}", message, mobile);
         Ok(())

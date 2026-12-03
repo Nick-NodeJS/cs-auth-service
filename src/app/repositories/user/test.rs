@@ -18,7 +18,7 @@ mod tests {
     #[actix_rt::test]
     async fn insert_user() {
         // user repository and test data
-        let (mut user_repository, test_data) = intialize().await;
+        let (user_repository, test_data) = intialize().await;
 
         let result = user_repository.insert_user(&test_data.user).await;
         assert_eq!(result.is_ok(), true);
@@ -41,7 +41,7 @@ mod tests {
     #[actix_rt::test]
     async fn find_user_by_profile() {
         // user repository and test data
-        let (mut user_repository, test_data) = intialize().await;
+        let (user_repository, test_data) = intialize().await;
 
         // Seed user data
         let result = user_repository.insert_user(&test_data.user).await;
@@ -73,7 +73,7 @@ mod tests {
     #[actix_rt::test]
     async fn delete_user() {
         // user repository and test data
-        let (mut user_repository, test_data) = intialize().await;
+        let (user_repository, test_data) = intialize().await;
 
         let result = user_repository.insert_user(&test_data.user).await;
         assert_eq!(result.is_ok(), true);

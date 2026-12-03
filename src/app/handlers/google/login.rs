@@ -10,7 +10,7 @@ pub async fn login(
     session: Session,
 ) -> Result<HttpResponse, AppError> {
     // Generate the authorization URL and params to verify it in next
-    let mut google_provider = app_data.google_provider.lock()?;
+    let google_provider = &app_data.google_provider;
     let (authorize_url, csrf_state, pkce_code_verifier) =
         google_provider.get_authorization_url_data();
 

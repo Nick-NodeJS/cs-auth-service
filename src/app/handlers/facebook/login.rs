@@ -10,7 +10,7 @@ pub async fn login(
     session: Session,
 ) -> Result<HttpResponse, AppError> {
     // Generate the authorization URL and params to verify it in next
-    let mut facebook_provider = app_data.facebook_provider.lock()?;
+    let facebook_provider = &app_data.facebook_provider;
 
     let auth_url = facebook_provider.get_authorization_url_data(session)?;
 

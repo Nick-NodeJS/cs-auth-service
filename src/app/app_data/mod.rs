@@ -1,4 +1,4 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use crate::config::{
     app_config::AppConfig, facebook_config::FacebookConfig, google_config::GoogleConfig,
@@ -21,10 +21,10 @@ use super::{
 
 #[derive(Clone)]
 pub struct AppData {
-    pub facebook_provider: Arc<Mutex<FacebookProvider>>,
-    pub google_provider: Arc<Mutex<GoogleProvider>>,
-    pub cdk_platform_auth_provider: Arc<Mutex<CdkPlatformAuthProvider>>,
-    pub user_service: Arc<Mutex<UserService>>,
+    pub facebook_provider: Arc<FacebookProvider>,
+    pub google_provider: Arc<GoogleProvider>,
+    pub cdk_platform_auth_provider: Arc<CdkPlatformAuthProvider>,
+    pub user_service: Arc<UserService>,
 }
 
 impl AppData {
@@ -58,7 +58,7 @@ impl AppData {
         let google_config = GoogleConfig::new();
 
         // let request = async_http_request;
-        let mut google_provider = GoogleProvider::new(
+        let google_provider = GoogleProvider::new(
             Box::new(async_http_request),
             google_config,
             google_cache_service,
@@ -96,10 +96,10 @@ impl AppData {
         .await?;
 
         let app_data = AppData {
-            cdk_platform_auth_provider: Arc::new(Mutex::new(cdk_platform_auth_provider)),
-            facebook_provider: Arc::new(Mutex::new(facebook_provider)),
-            google_provider: Arc::new(Mutex::new(google_provider)),
-            user_service: Arc::new(Mutex::new(user_service)),
+            cdk_platform_auth_provider: Arc::new(cdk_platform_auth_provider),
+            facebook_provider: Arc::new(facebook_provider),
+            google_provider: Arc::new(google_provider),
+            user_service: Arc::new(user_service),
         };
         Ok(app_data)
     }

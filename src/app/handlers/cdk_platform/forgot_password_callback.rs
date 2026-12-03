@@ -23,8 +23,8 @@ pub async fn forgot_password_callback(
 ) -> Result<HttpResponse, AppError> {
     let callback_query_data = parse_callback_query_string(req.query_string())?;
 
-    let mut user_service = app_data.user_service.lock()?;
-    let mut cdk_platform_auth_provider = app_data.cdk_platform_auth_provider.lock()?;
+    let user_service = &app_data.user_service;
+    let cdk_platform_auth_provider = &app_data.cdk_platform_auth_provider;
     log::debug!("{:?}", &callback_query_data.code);
     // Check if state the same it sent on login step
     let forgot_password_cache_data =

@@ -20,7 +20,7 @@ pub async fn register(
     query_data.validate()?;
 
     // Check if user with the credentials exists
-    let user_service = app_data.user_service.lock()?;
+    let user_service = &app_data.user_service;
     if user_service
         .find_user_by_credentials(&query_data.to_credentials())
         .await?
@@ -29,7 +29,7 @@ pub async fn register(
         return Ok(HttpResponse::BadRequest().json(error_as_json(USER_WITH_THE_CREDENTIALS_EXISTS)));
     }
     // Generate the authorization URL and params to verify it in next
-    let mut cdk_platform_auth_provider = app_data.cdk_platform_auth_provider.lock()?;
+    let cdk_platform_auth_provider = &app_data.cdk_platform_auth_provider;
 
     let (auth_url, code) =
         cdk_platform_auth_provider.get_callback_url(&query_data, session).await?;

@@ -45,7 +45,7 @@ impl UserService {
     }
 
     pub async fn get_user_session_by_profile(
-        &mut self,
+        &self,
         user_profile: UserProfile,
     ) -> Result<Option<Session>, UserServiceError> {
         if let Some(existen_user) = self.get_user_by_profile(user_profile.clone()).await? {
@@ -61,7 +61,7 @@ impl UserService {
     }
 
     pub async fn create_user_with_profile(
-        &mut self,
+        &self,
         user_profile: UserProfile,
     ) -> Result<User, UserServiceError> {
         if let Some(user) = self.get_user_by_profile(user_profile.clone()).await? {
@@ -76,7 +76,7 @@ impl UserService {
     }
 
     pub async fn update_user_with_profile(
-        &mut self,
+        &self,
         user_id: &ObjectId,
         user_profile: UserProfile,
     ) -> Result<User, UserServiceError> {
@@ -88,7 +88,7 @@ impl UserService {
     }
 
     pub async fn update_user_hash(
-        &mut self,
+        &self,
         user_id: &ObjectId,
         hash: String,
     ) -> Result<User, UserServiceError> {
@@ -100,7 +100,7 @@ impl UserService {
     }
 
     pub async fn get_user_by_profile(
-        &mut self,
+        &self,
         user_profile: UserProfile,
     ) -> Result<Option<User>, UserServiceError> {
         let user = self
@@ -111,7 +111,7 @@ impl UserService {
     }
 
     pub async fn get_user_by_id(
-        &mut self,
+        &self,
         user_id: &ObjectId,
     ) -> Result<Option<User>, UserServiceError> {
         let user = self.user_repository.find_user_by_id(user_id).await?;
@@ -119,7 +119,7 @@ impl UserService {
     }
 
     pub async fn set_new_session(
-        &mut self,
+        &self,
         new_session_data: NewSessionData,
     ) -> Result<Session, UserServiceError> {
         let session = self
@@ -131,7 +131,7 @@ impl UserService {
 
     // TODO: investigate if this method should split logic per each provider
     pub async fn get_user_session(
-        &mut self,
+        &self,
         tokens: SessionTokens,
         user_profile: UserProfile,
         session_metadata: SessionMetadata,
@@ -208,7 +208,7 @@ impl UserService {
         )?)
     }
 
-    pub async fn logout_by_session(&mut self, session: Session) -> Result<(), UserServiceError> {
+    pub async fn logout_by_session(&self, session: Session) -> Result<(), UserServiceError> {
         self.session_service
             .remove_sessions_by_session(session)
             .await?;
@@ -216,7 +216,7 @@ impl UserService {
     }
 
     pub async fn remove_anonymous_sessions(
-        &mut self,
+        &self,
         sessions: Vec<Session>,
     ) -> Result<(), UserServiceError> {
         self.session_service

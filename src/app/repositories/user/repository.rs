@@ -31,7 +31,7 @@ impl UserRepository {
     }
 
     pub async fn find_user_by_id(
-        &mut self,
+        &self,
         user_id: &ObjectId,
     ) -> Result<Option<User>, UserRepositoryError> {
         if let Some(user) = self.get_user_by_id_from_cache(user_id)? {
@@ -62,7 +62,7 @@ impl UserRepository {
     }
 
     pub async fn find_user_by_profile(
-        &mut self,
+        &self,
         profile: UserProfile,
     ) -> Result<Option<User>, UserRepositoryError> {
         let filter = get_find_user_by_profile_query(profile);
@@ -76,7 +76,7 @@ impl UserRepository {
     }
 
     pub async fn update_user(
-        &mut self,
+        &self,
         user_id: &ObjectId,
         data_to_update: Document,
     ) -> Result<User, UserRepositoryError> {
@@ -85,20 +85,20 @@ impl UserRepository {
         Ok(user)
     }
 
-    pub async fn insert_user(&mut self, user: &User) -> Result<(), UserRepositoryError> {
+    pub async fn insert_user(&self, user: &User) -> Result<(), UserRepositoryError> {
         self.insert_user_in_storage(user).await?;
         self.set_user_in_cache(user)?;
         Ok(())
     }
 
-    pub async fn delete_by_id(&mut self, user_id: &ObjectId) -> Result<(), UserRepositoryError> {
+    pub async fn delete_by_id(&self, user_id: &ObjectId) -> Result<(), UserRepositoryError> {
         self.delete_by_id_in_storage(user_id).await?;
         self.delete_by_id_in_cache(user_id).await?;
         Ok(())
     }
 
     pub async fn update_user_with_profile(
-        &mut self,
+        &self,
         user_id: &ObjectId,
         user_profile: UserProfile,
     ) -> Result<User, UserRepositoryError> {
@@ -108,7 +108,7 @@ impl UserRepository {
     }
 
     pub async fn update_user_with_hash(
-        &mut self,
+        &self,
         user_id: &ObjectId,
         hash: String,
     ) -> Result<User, UserRepositoryError> {
@@ -122,7 +122,7 @@ impl UserRepository {
     }
 
     fn get_user_by_id_from_cache(
-        &mut self,
+        &self,
         user_id: &ObjectId,
     ) -> Result<Option<User>, UserRepositoryError> {
         let try_user = self
@@ -138,7 +138,7 @@ impl UserRepository {
         Ok(user)
     }
 
-    fn set_user_in_cache(&mut self, user: &User) -> Result<(), UserRepositoryError> {
+    fn set_user_in_cache(&self, user: &User) -> Result<(), UserRepositoryError> {
         self.cache.set_data_with_ttl::<User>(
             &User::get_user_cache_key(user.id.to_string().as_ref()),
             user.to_owned(),
@@ -148,7 +148,7 @@ impl UserRepository {
     }
 
     async fn delete_by_id_in_cache(
-        &mut self,
+        &self,
         user_id: &ObjectId,
     ) -> Result<(), UserRepositoryError> {
         let key = User::get_user_cache_key(user_id.to_string().as_ref());
@@ -162,7 +162,7 @@ impl UserRepository {
     }
 
     async fn update_user_in_storage(
-        &mut self,
+        &self,
         user_id: &ObjectId,
         data_to_update: Document,
     ) -> Result<User, UserRepositoryError> {

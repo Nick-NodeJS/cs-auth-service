@@ -17,11 +17,11 @@ pub async fn logout(
     if !session.is_anonymous() {
         match session.auth_provider {
             AuthProviders::Google => {
-                let google_provider = app_data.google_provider.lock()?;
+                let google_provider = &app_data.google_provider;
                 google_provider.logout(session.tokens.clone()).await?;
             }
             AuthProviders::Facebook => {
-                let mut user_service = app_data.user_service.lock()?;
+                let user_service = &app_data.user_service;
                 match user_service.get_user_by_id(&session.user_id).await? {
                     Some(user) => {
                         let facebook_user = match user.facebook {
@@ -32,7 +32,7 @@ pub async fn logout(
                                     .json(error_as_json(NO_USER_FOUND)));
                             }
                         };
-                        let mut facabook_provider = app_data.facebook_provider.lock()?;
+                        let facabook_provider = &app_data.facebook_provider;
                         facabook_provider.logout(&facebook_user.user_id).await?
                     }
                     None => {
@@ -45,7 +45,7 @@ pub async fn logout(
             }
             _ => {}
         }
-        let mut user_service = app_data.user_service.lock()?;
+        let user_service = &app_data.user_service;
         user_service.logout_by_session(session).await?;
     }
     Ok(HttpResponse::Ok().json(result_as_json(SUCCESS)))

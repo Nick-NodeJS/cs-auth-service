@@ -35,7 +35,7 @@ impl SessionService {
     }
 
     pub async fn get_sessions(
-        &mut self,
+        &self,
         user_id: ObjectId,
         auth_provider: AuthProviders,
     ) -> Result<Vec<Session>, SessionServiceError> {
@@ -51,7 +51,7 @@ impl SessionService {
     // TODO: token in most cases has expiration time
     // - set session ttl as token expiration
     pub async fn set_new_session(
-        &mut self,
+        &self,
         new_session_data: NewSessionData,
     ) -> Result<Session, SessionServiceError> {
         let session = Session::new(new_session_data);
@@ -63,7 +63,7 @@ impl SessionService {
     }
 
     pub async fn remove_sessions_by_session(
-        &mut self,
+        &self,
         session: Session,
     ) -> Result<(), SessionServiceError> {
         let user_sessions_key = Session::get_user_sessions_key(&session.user_id.to_string());
@@ -80,7 +80,7 @@ impl SessionService {
     }
 
     pub async fn remove_sessions(
-        &mut self,
+        &self,
         sessions: Vec<Session>,
     ) -> Result<(), SessionServiceError> {
         //TODO: remove duplicates

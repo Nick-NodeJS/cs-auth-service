@@ -13,7 +13,7 @@ impl SessionRepository {
     }
 
     pub async fn get_sessions(
-        &mut self,
+        &self,
         user_sessions_key: &str,
     ) -> Result<Vec<Session>, SessionRepositoryError> {
         let session_keys = self.storage.get_all_set_values(user_sessions_key)?;
@@ -30,7 +30,7 @@ impl SessionRepository {
     }
 
     pub async fn set_session(
-        &mut self,
+        &self,
         session_key: &str,
         session: &Session,
         session_ttl: u64,
@@ -49,7 +49,7 @@ impl SessionRepository {
     }
 
     pub async fn remove_sessions(
-        &mut self,
+        &self,
         user_sessions_key: &str,
         session_keys: Vec<String>,
     ) -> Result<(), SessionRepositoryError> {
@@ -63,7 +63,7 @@ impl SessionRepository {
     }
 
     pub async fn remove_sessions_by_keys(
-        &mut self,
+        &self,
         session_keys: Vec<String>,
     ) -> Result<(), SessionRepositoryError> {
         if session_keys.len() > 0 {

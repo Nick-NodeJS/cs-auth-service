@@ -41,20 +41,20 @@ pub fn auth_url_as_json(auth_url: &str) -> Value {
     json!({"authorization_url": auth_url})
 }
 
-pub trait AsyncFn: Send {
+pub trait AsyncFn: Send + Sync {
     fn handle(
-        &mut self,
+        &self,
         args: HttpRequest,
     ) -> BoxFuture<'static, Result<HttpResponse, AsyncHttpClientError>>;
 }
 
 impl<T, F> AsyncFn for T
 where
-    T: FnMut(HttpRequest) -> F + Send,
+    T: Fn(HttpRequest) -> F + Send + Sync,
     F: Future<Output = Result<HttpResponse, AsyncHttpClientError>> + 'static + Send,
 {
     fn handle(
-        &mut self,
+        &self,
         args: HttpRequest,
     ) -> BoxFuture<'static, Result<HttpResponse, AsyncHttpClientError>> {
         Box::pin(self(args))

@@ -48,13 +48,13 @@ impl GoogleProvider {
         }
     }
 
-    pub async fn init(&mut self) -> Result<(), ProviderError> {
+    pub async fn init(&self) -> Result<(), ProviderError> {
         // check Google certificates
         let _ = self.get_certificates().await?;
         Ok(())
     }
 
-    pub async fn get_certificates(&mut self) -> Result<Vec<GoogleCert>, ProviderError> {
+    pub async fn get_certificates(&self) -> Result<Vec<GoogleCert>, ProviderError> {
         // get Google certificates in case we do not have them in cache only
         if let Some(certificates_from_cache) = self.get_certificates_from_cache().await? {
             return Ok(certificates_from_cache);
@@ -114,7 +114,7 @@ impl GoogleProvider {
     }
 
     pub fn set_auth_data_to_cache(
-        &mut self,
+        &self,
         csrf_state: &str,
         login_cache_data: &LoginCacheData,
     ) -> Result<(), ProviderError> {
@@ -127,7 +127,7 @@ impl GoogleProvider {
     }
 
     pub fn get_login_cache_data_by_state(
-        &mut self,
+        &self,
         state: &str,
     ) -> Result<LoginCacheData, ProviderError> {
         // Every provider has its own cache database
@@ -140,7 +140,7 @@ impl GoogleProvider {
     /// and delete all connection with this app to be able to receive refresh token,
     /// in another way it always returns access token only (tested 03.11.2023)
     pub async fn get_tokens(
-        &mut self,
+        &self,
         code: String,
         pkce_code_verifier: String,
     ) -> Result<SessionTokens, ProviderError> {
@@ -179,7 +179,7 @@ impl GoogleProvider {
     }
 
     pub async fn get_user_profile(
-        &mut self,
+        &self,
         token: Option<Token>,
     ) -> Result<GoogleProfile, ProviderError> {
         let access_token = match token {
@@ -292,7 +292,7 @@ impl GoogleProvider {
     }
 
     async fn set_certificates_to_cache(
-        &mut self,
+        &self,
         certificates: Vec<GoogleCert>,
         expires: DateTime<Utc>,
     ) -> Result<(), ProviderError> {
@@ -307,7 +307,7 @@ impl GoogleProvider {
     }
 
     async fn get_certificates_from_cache(
-        &mut self,
+        &self,
     ) -> Result<Option<Vec<GoogleCert>>, ProviderError> {
         let try_certs = self
             .cache_service
@@ -322,7 +322,7 @@ impl GoogleProvider {
     }
 
     async fn get_google_oauth2_certificates(
-        &mut self,
+        &self,
     ) -> Result<(Vec<GoogleCert>, DateTime<Utc>), ProviderError> {
         let jwks_response = match self
             .async_http_request

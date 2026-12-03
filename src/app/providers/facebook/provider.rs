@@ -41,7 +41,7 @@ impl FacebookProvider {
     }
 
     pub fn get_authorization_url_data(
-        &mut self,
+        &self,
         session: Session,
     ) -> Result<String, ProviderError> {
         // Create a PKCE code verifier and SHA-256 encode it as a code challenge.
@@ -74,7 +74,7 @@ impl FacebookProvider {
     }
 
     pub fn set_auth_data_to_cache(
-        &mut self,
+        &self,
         csrf_state: &str,
         login_cache_data: &LoginCacheData,
     ) -> Result<(), ProviderError> {
@@ -87,14 +87,14 @@ impl FacebookProvider {
     }
 
     pub fn get_login_cache_data_by_state(
-        &mut self,
+        &self,
         state: &str,
     ) -> Result<LoginCacheData, ProviderError> {
         // Every provider has its own cache database
         get_login_cache_data_by_state(&self.cache_service, state)
     }
 
-    pub async fn get_tokens(&mut self, code: &str) -> Result<SessionTokens, ProviderError> {
+    pub async fn get_tokens(&self, code: &str) -> Result<SessionTokens, ProviderError> {
         // Exchange the code with a token.
 
         let mut url = Url::from_str(&self.config.facebook_token_url)?;
@@ -130,7 +130,7 @@ impl FacebookProvider {
     }
 
     pub async fn get_user_profile(
-        &mut self,
+        &self,
         tokens: &SessionTokens,
     ) -> Result<FacebookProfile, ProviderError> {
         let access_token = match tokens.access_token.clone() {
@@ -162,7 +162,7 @@ impl FacebookProvider {
     }
 
     pub async fn get_user_token_data(
-        &mut self,
+        &self,
         token: &Token,
     ) -> Result<FacebookTokenData, ProviderError> {
         let mut url = Url::from_str(&self.config.facebook_debug_token_url)?;
@@ -203,7 +203,7 @@ impl FacebookProvider {
     }
 
     pub async fn get_user_profile_data(
-        &mut self,
+        &self,
         user_id: &str,
     ) -> Result<FacebookUserInfo, ProviderError> {
         let url_string = vec![&self.config.facebook_graph_url, "/", user_id].join("");
@@ -242,7 +242,7 @@ impl FacebookProvider {
         Ok(response)
     }
 
-    pub async fn logout(&mut self, facebook_user_id: &str) -> Result<(), ProviderError> {
+    pub async fn logout(&self, facebook_user_id: &str) -> Result<(), ProviderError> {
         let url_string = vec![
             &self.config.facebook_graph_url,
             "/",

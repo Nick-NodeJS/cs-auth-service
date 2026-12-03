@@ -17,8 +17,8 @@ pub async fn auth_callback(
     app_data: web::Data<AppData>,
     session: Session,
 ) -> Result<HttpResponse, AppError> {
-    let mut google_provider = app_data.google_provider.lock()?;
-    let mut user_service = app_data.user_service.lock()?;
+    let google_provider = &app_data.google_provider;
+    let user_service = &app_data.user_service;
     let callback_query_data = parse_callback_query_string(req.query_string())?;
 
     let login_cache_data =
